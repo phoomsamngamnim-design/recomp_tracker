@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomp Tracker — 31M Thai Body Recomposition</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #131b2c;
+      --surface-2: #1a2438;
+      --border: #26344f;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.12);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .eyebrow.sky { color: var(--sky); }
+    .eyebrow.violet { color: var(--violet); }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .small {
+      font-size: 12px;
+    }
+
+    /* Buttons & Inputs */
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sky {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: #0b101b;
+    }
+
+    .btn-violet {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #0b101b;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+
+    .btn-danger-ghost:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+      border-color: transparent;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Header Layout */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-nav input[type="date"] {
+      width: auto;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.sky { background: var(--sky-soft); color: var(--sky); }
+    .pill.violet { background: var(--violet-soft); color: var(--violet); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); }
+
+    /* Summary Grid */
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 6px 0 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .progress-fill.sky { background: var(--sky); }
+    .progress-fill.violet { background: var(--violet); }
+    .progress-fill.amber { background: var(--amber); }
+
+    /* Main Workspace Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .preset-btn:active {
+      transform: scale(0.98);
+    }
+
+    .preset-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .preset-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    /* Lists */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .list-item-main {
+      min-width: 0;
+    }
+
+    .list-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .list-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Context & Suggestions */
+    .context-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      min-height: 22px;
+    }
+
+    .suggestions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestions-list li {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+    }
+
+    .info-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+
+    /* AI Coach Chat & Settings Drawer */
+    .settings-drawer {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .chat-msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      max-width: 92%;
+      word-break: break-word;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--text);
+    }
+
+    .chat-msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .chat-msg.error {
+      align-self: flex-start;
+      background: var(--rose-soft);
+      border: 1px solid var(--rose);
+      color: var(--text);
+    }
+
+    .chat-compose {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-compose textarea {
+      resize: vertical;
+      min-height: 54px;
+      max-height: 130px;
+    }
+
+    .extraction-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+    }
+
+    .extraction-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 10px;
+      font-size: 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 9999;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .totals-grid {
+        grid-template-columns: 1fr;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .presets-grid,
+      .form-grid,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .span-2 {
+        grid-column: span 1;
+      }
+      .context-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. Header & Date Switcher -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="pill">Body Recomposition</span>
+            <span class="muted small">31yo Thai Male · 178 cm · 75 kg · Lift 3–4x/wk</span>
+          </div>
+          <h1>Recomp Tracker</h1>
+          <p class="muted" style="margin-top:4px;">
+            Targets: <strong>2,100–2,300 kcal</strong> · <strong>130–150g Protein</strong> · <strong>55–75g Fat</strong>
+          </p>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" class="btn" id="btn-ai-settings">AI Settings</button>
+          <button type="button" class="btn" id="btn-export">Export JSON</button>
+          <button type="button" class="btn" id="btn-import">Import JSON</button>
+          <input type="file" id="input-import" accept=".json,application/json" class="hidden" />
+          <button type="button" class="btn" id="btn-theme">Light Mode</button>
+        </div>
+      </div>
+
+      <div id="ai-settings-drawer" class="settings-drawer hidden" aria-label="Gemini AI Settings">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow sky">Browser-Only Configuration</div>
+            <h2 style="font-size:15px;">Gemini AI Coach Settings</h2>
+          </div>
+          <span id="ai-key-status" class="pill amber">Key Not Set</span>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="ai-api-key">Gemini API Key (saved only in this browser)</label>
+            <input type="password" id="ai-api-key" class="input" placeholder="Paste Gemini API key from Google AI Studio..." autocomplete="off" />
+          </div>
+          <div>
+            <label for="ai-model-select">Model</label>
+            <select id="ai-model-select" class="input">
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Default · Fast)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="custom">Custom Model Name...</option>
+            </select>
+          </div>
+          <div id="ai-custom-model-wrap" class="span-2 hidden">
+            <label for="ai-custom-model">Custom Gemini Model ID</label>
+            <input type="text" id="ai-custom-model" class="input" placeholder="e.g. gemini-3-flash-preview" />
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <span class="muted small">Your key stays in <code>localStorage</code> and is never committed to GitHub.</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" id="btn-clear-ai-key">Clear Key</button>
+            <button type="button" class="btn btn-sky" id="btn-save-ai-settings">Save AI Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="date-bar">
+        <div class="date-nav">
+          <button type="button" class="btn" id="btn-prev-day" aria-label="Previous day">← Prev</button>
+          <input type="date" id="date-picker" class="input" />
+          <button type="button" class="btn" id="btn-next-day" aria-label="Next day">Next →</button>
+          <button type="button" class="btn" id="btn-today">Today</button>
+        </div>
+        <span id="storage-status" class="muted small" style="margin-left:auto;">Saved locally</span>
+      </div>
+    </header>
+
+    <!-- 2. Live Daily Totals & Remaining Budget -->
+    <section class="totals-grid" aria-label="Daily Totals">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="eyebrow">Calories</span>
+          <span id="cal-badge" class="pill">Budget Left</span>
+        </div>
+        <div id="cal-total" class="stat-value">0 kcal</div>
+        <div class="muted small">Target: 2,100–2,300 kcal</div>
+        <div class="progress-track"><div id="cal-bar" class="progress-fill"></div></div>
+        <div id="cal-remaining" class="small" style="font-weight:600;">Remaining: 2,100–2,300 kcal</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="eyebrow sky">Protein</span>
+          <span id="pro-badge" class="pill sky">Muscle Target</span>
+        </div>
+        <div id="pro-total" class="stat-value">0 g</div>
+        <div class="muted small">Target: 130–150 g</div>
+        <div class="progress-track"><div id="pro-bar" class="progress-fill sky"></div></div>
+        <div id="pro-remaining" class="small" style="font-weight:600;">Remaining: 130–150 g</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="eyebrow violet">Fat</span>
+          <span id="fat-badge" class="pill violet">Macro Range</span>
+        </div>
+        <div id="fat-total" class="stat-value">0 g</div>
+        <div class="muted small">Target: 55–75 g (carbs fill rest)</div>
+        <div class="progress-track"><div id="fat-bar" class="progress-fill violet"></div></div>
+        <div id="fat-remaining" class="small" style="font-weight:600;">Target window: 55–75 g</div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="main-grid">
+      <!-- Left Column: Fast Meal Logger + Logged Meals -->
+      <div class="stack">
+        <!-- 4. Fast Meal Logger & Presets -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">One-Tap & Custom</div>
+              <h2>Fast Meal Logger</h2>
+            </div>
+            <span class="muted small">Ranges supported (e.g. 460-540)</span>
+          </div>
+
+          <div id="presets-container" class="presets-grid"></div>
+
+          <form id="meal-form" style="padding-top:14px; border-top:1px solid var(--border);">
+            <div class="form-grid">
+              <div class="span-2">
+                <label for="meal-name">Meal Name *</label>
+                <input type="text" id="meal-name" class="input" placeholder="e.g. Pineapple juice, Chicken rice..." required />
+              </div>
+              <div>
+                <label for="meal-cal">Calories (kcal or range) *</label>
+                <input type="text" id="meal-cal" class="input" placeholder="e.g. 350 or 300-400" required />
+              </div>
+              <div>
+                <label for="meal-pro">Protein (g or range) *</label>
+                <input type="text" id="meal-pro" class="input" placeholder="e.g. 30 or 25-35" required />
+              </div>
+              <div>
+                <label for="meal-fat">Fat (g, optional)</label>
+                <input type="text" id="meal-fat" class="input" placeholder="e.g. 12 or 8-15" />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">+ Add Meal</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Logged Meals List -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Selected Date</div>
+              <h2>Logged Meals (<span id="meal-count">0</span>)</h2>
+            </div>
+            <button type="button" class="btn btn-danger-ghost" id="btn-clear-meals">Clear Day</button>
+          </div>
+          <div id="meals-list" class="list"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Context + Dietitian, Sleep Routine, Weight Check-In -->
+      <div class="stack">
+        <!-- AI Coach Chat & Auto-Fill -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow sky">Conversational Auto-Fill</div>
+              <h2>AI Coach Chat</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label class="checkbox-label">
+                <input type="checkbox" id="ai-auto-apply" />
+                <span>Auto-apply immediately</span>
+              </label>
+              <button type="button" class="btn btn-danger-ghost" id="btn-clear-chat">Clear Chat</button>
+            </div>
+          </div>
+
+          <p class="muted small" style="margin-bottom:10px;">
+            Discuss your meals, buffet plans, lifting, sleep, or weight in English or Thai. The AI replies and extracts log updates for <strong id="ai-target-date"></strong>.
+          </p>
+
+          <div id="ai-chat-messages" class="chat-messages"></div>
+
+          <div id="ai-extraction-preview" class="extraction-card hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="pill">Extracted Data Preview</span>
+              <span id="ai-extraction-status" class="muted small">Ready to apply</span>
+            </div>
+            <div id="ai-extraction-items" class="extraction-items"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-apply-extraction">Apply to Today's Log</button>
+              <button type="button" class="btn" id="btn-dismiss-extraction">Dismiss</button>
+            </div>
+          </div>
+
+          <form id="ai-chat-form" class="chat-compose" style="margin-top:10px;">
+            <textarea
+              id="ai-chat-input"
+              class="input"
+              placeholder="e.g. วันนี้กินกะเพราไก่ไข่ดาว นอน 7.5 ชม. RHR 56 เวทเย็น หรือ Had buffet & slept 7h..."
+              required
+            ></textarea>
+            <button type="submit" class="btn btn-primary" id="btn-send-chat" style="white-space:nowrap;">Send</button>
+          </form>
+        </section>
+
+        <!-- 3. Today's Context + Live Dietitian Suggestions -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Smart Coaching</div>
+              <h2>Today's Context & Dietitian</h2>
+            </div>
+          </div>
+
+          <label for="context-input">Today's Context (Free Text)</label>
+          <div class="context-row">
+            <input
+              type="text"
+              id="context-input"
+              class="input"
+              placeholder="e.g. Evening buffet, rest day, drank Coke Zero..."
+            />
+            <button type="button" class="btn btn-primary" id="btn-save-context">Save</button>
+          </div>
+
+          <div id="context-tags" class="tags-row"></div>
+
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:8px;">
+            Dietitian Recommendation
+          </div>
+          <ul id="dietitian-list" class="suggestions-list"></ul>
+        </section>
+
+        <!-- 5. Morning Sleep Routine -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow violet">Recovery & Wearables</div>
+              <h2>Morning Sleep Routine</h2>
+            </div>
+          </div>
+
+          <form id="sleep-form">
+            <div class="form-grid-3">
+              <div>
+                <label for="sleep-hours">Sleep Hours *</label>
+                <input type="number" id="sleep-hours" class="input" step="0.1" min="0" max="18" placeholder="7.5" required />
+              </div>
+              <div>
+                <label for="sleep-rhr">RHR (bpm)</label>
+                <input type="number" id="sleep-rhr" class="input" step="1" min="30" max="140" placeholder="56" />
+              </div>
+              <div>
+                <label for="sleep-deep">% Deep Sleep</label>
+                <input type="number" id="sleep-deep" class="input" step="1" min="0" max="80" placeholder="18" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-violet" style="width:100%; margin-top:10px;">Save Sleep</button>
+          </form>
+
+          <div id="sleep-summary" class="info-box"></div>
+        </section>
+
+        <!-- 6. Morning Weight & Weekly Check-In -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow sky">Weekly Trend</div>
+              <h2>Morning Weight & Check-In</h2>
+            </div>
+          </div>
+
+          <form id="weight-form" style="display:flex; gap:8px;">
+            <input type="number" id="weight-input" class="input" step="0.1" min="40" max="200" placeholder="Weight in kg (e.g. 74.8)" required />
+            <button type="submit" class="btn btn-sky" style="white-space:nowrap;">Log Weight</button>
+          </form>
+
+          <div id="weight-summary" class="info-box"></div>
+
+          <div id="weight-list" class="list" style="max-height:200px; overflow-y:auto;"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      var STORAGE_KEY = 'recomp_tracker_v2';
+      var TARGETS = {
+        calMin: 2100,
+        calMax: 2300,
+        proMin: 130,
+        proMax: 150,
+        fatMin: 55,
+        fatMax: 75
+      };
+
+      var PRESETS = [
+        { name: 'Grilled Chicken w/ skin (100g)', cal: '220', pro: '25', fat: '12' },
+        { name: 'Ka-Prao Chicken + Fried Egg', cal: '650-750', pro: '35', fat: '25' },
+        { name: '7-Eleven Boiled Eggs (2)', cal: '140', pro: '12', fat: '10' },
+        { name: '7-Eleven Chicken Breast', cal: '120', pro: '24', fat: '2' },
+        { name: 'Greek Yogurt + Protein Shake', cal: '410', pro: '49', fat: '5' },
+        { name: 'Coke Zero (1 can)', cal: '0', pro: '0', fat: '0' },
+        { name: 'Buffet Meal (Moderate)', cal: '1300-1500', pro: '65-80', fat: '45' }
+      ];
+
+      // Safe storage wrapper with in-memory fallback
+      var memoryFallback = null;
+      var storageAvailable = true;
+
+      function safeReadStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          storageAvailable = false;
+          return memoryFallback;
+        }
+      }
+
+      function safeWriteStorage(data) {
+        memoryFallback = data;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          storageAvailable = true;
+        } catch (err) {
+          storageAvailable = false;
+        }
+        updateStorageStatus();
+      }
+
+      function updateStorageStatus() {
+        var el = document.getElementById('storage-status');
+        if (!el) return;
+        el.textContent = storageAvailable ? 'Saved locally' : 'Session memory only (storage restricted)';
+      }
+
+      function getTodayISO() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function shiftISO(isoStr, days) {
+        var parts = isoStr.split('-').map(Number);
+        var dt = new Date(parts[0], parts[1] - 1, parts[2] + days);
+        var y = dt.getFullYear();
+        var m = String(dt.getMonth() + 1).padStart(2, '0');
+        var d = String(dt.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function createDefaultState() {
+        return {
+          theme: 'dark',
+          days: {},     // { 'YYYY-MM-DD': { meals: [], context: '', sleep: { hours, rhr, deep } } }
+          weights: [],  // [ { date: 'YYYY-MM-DD', kg: 75.0 } ]
+          ai: {
+            apiKey: '',
+            modelPreset: 'gemini-3-flash-preview',
+            customModel: '',
+            autoApply: false,
+            messages: [] // [ { role: 'user' | 'assistant' | 'error', text: '...' } ]
+          }
+        };
+      }
+
+      function normalizeAiState(rawAi) {
+        var base = {
+          apiKey: '',
+          modelPreset: 'gemini-3-flash-preview',
+          customModel: '',
+          autoApply: false,
+          messages: []
+        };
+        if (!rawAi || typeof rawAi !== 'object') return base;
+        base.apiKey = typeof rawAi.apiKey === 'string' ? rawAi.apiKey : '';
+        base.modelPreset = typeof rawAi.modelPreset === 'string' && rawAi.modelPreset ? rawAi.modelPreset : 'gemini-3-flash-preview';
+        base.customModel = typeof rawAi.customModel === 'string' ? rawAi.customModel : '';
+        base.autoApply = Boolean(rawAi.autoApply);
+        base.messages = Array.isArray(rawAi.messages) ? rawAi.messages.slice(-30) : [];
+        return base;
+      }
+
+      var state = safeReadStorage();
+      if (!state || typeof state !== 'object' || !state.days) {
+        state = createDefaultState();
+      }
+      if (!Array.isArray(state.weights)) {
+        state.weights = [];
+      }
+      state.ai = normalizeAiState(state.ai);
+
+      var currentDate = getTodayISO();
+      var pendingExtraction = null;
+      var isAiRequestInFlight = false;
+
+      function save() {
+        safeWriteStorage(state);
+      }
+
+      function showToast(message) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseRange(input) {
+        if (input === null || input === undefined) return { min: 0, max: 0, valid: false };
+        var str = String(input).trim();
+        if (!str) return { min: 0, max: 0, valid: false };
+        var matches = str.match(/-?\d+(\.\d+)?/g);
+        if (!matches || !matches.length) return { min: 0, max: 0, valid: false };
+        var nums = matches.map(Number).filter(function (n) { return !isNaN(n) && n >= 0; });
+        if (!nums.length) return { min: 0, max: 0, valid: false };
+        if (nums.length === 1) {
+          return { min: nums[0], max: nums[0], valid: true };
+        }
+        var a = Math.min(nums[0], nums[1]);
+        var b = Math.max(nums[0], nums[1]);
+        return { min: a, max: b, valid: true };
+      }
+
+      function fmtRange(minVal, maxVal, unit) {
+        var rMin = Math.round(minVal);
+        var rMax = Math.round(maxVal);
+        var suffix = unit ? ' ' + unit : '';
+        if (rMin === rMax) {
+          return rMin.toLocaleString() + suffix;
+        }
+        return rMin.toLocaleString() + '–' + rMax.toLocaleString() + suffix;
+      }
+
+      function getDayData(dateStr) {
+        if (!state.days[dateStr]) {
+          state.days[dateStr] = {
+            meals: [],
+            context: '',
+            sleep: null
+          };
+        }
+        if (!Array.isArray(state.days[dateStr].meals)) {
+          state.days[dateStr].meals = [];
+        }
+        if (typeof state.days[dateStr].context !== 'string') {
+          state.days[dateStr].context = '';
+        }
+        return state.days[dateStr];
+      }
+
+      function computeTotals(day) {
+        var calMin = 0, calMax = 0, proMin = 0, proMax = 0, fatMin = 0, fatMax = 0;
+        (day.meals || []).forEach(function (m) {
+          calMin += Number(m.calMin) || 0;
+          calMax += Number(m.calMax) || 0;
+          proMin += Number(m.proMin) || 0;
+          proMax += Number(m.proMax) || 0;
+          fatMin += Number(m.fatMin) || 0;
+          fatMax += Number(m.fatMax) || 0;
+        });
+        return {
+          calMin: calMin,
+          calMax: calMax,
+          calMid: (calMin + calMax) / 2,
+          proMin: proMin,
+          proMax: proMax,
+          proMid: (proMin + proMax) / 2,
+          fatMin: fatMin,
+          fatMax: fatMax,
+          fatMid: (fatMin + fatMax) / 2
+        };
+      }
+
+      function applyTheme() {
+        var t = state.theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var btn = document.getElementById('btn-theme');
+        if (btn) {
+          btn.textContent = t === 'light' ? 'Dark Mode' : 'Light Mode';
+        }
+      }
+
+      function renderPresets() {
+        var container = document.getElementById('presets-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        PRESETS.forEach(function (preset) {
+          var calR = parseRange(preset.cal);
+          var proR = parseRange(preset.pro);
+          var fatR = parseRange(preset.fat);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.innerHTML =
+            '<span class="preset-title">' + escapeHtml(preset.name) + '</span>' +
+            '<span class="preset-meta">' +
+              fmtRange(calR.min, calR.max, 'kcal') + ' · ' +
+              fmtRange(proR.min, proR.max, 'g P') + ' · ' +
+              fmtRange(fatR.min, fatR.max, 'g F') +
+            '</span>';
+
+          btn.addEventListener('click', function () {
+            addMeal(preset.name, preset.cal, preset.pro, preset.fat);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function addMeal(name, calInput, proInput, fatInput) {
+        var cleanName = String(name || '').trim();
+        if (!cleanName) {
+          showToast('Please enter a meal name');
+          return false;
+        }
+        var calR = parseRange(calInput);
+        var proR = parseRange(proInput);
+        var fatR = parseRange(fatInput);
+
+        if (!calR.valid) {
+          showToast('Enter valid calories (e.g. 450 or 400-500)');
+          return false;
+        }
+        if (!proR.valid) {
+          showToast('Enter valid protein in grams (e.g. 30 or 25-35)');
+          return false;
+        }
+        if (!fatR.valid) {
+          fatR = { min: 0, max: 0, valid: true };
+        }
+
+        var day = getDayData(currentDate);
+        day.meals.push({
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          name: cleanName,
+          calMin: calR.min,
+          calMax: calR.max,
+          proMin: proR.min,
+          proMax: proR.max,
+          fatMin: fatR.min,
+          fatMax: fatR.max
+        });
+
+        save();
+        renderAll();
+        showToast('Added ' + cleanName);
+        return true;
+      }
+
+      function detectContext(text) {
+        var lower = String(text || '').toLowerCase();
+        var flags = {
+          buffet: /buffet|บุฟเฟต์|บุฟเฟ่ต์|ชาบู|หมูกระทะ|ปิ้งย่าง/.test(lower),
+          dinnerOut: /dinner out|eat out|restaurant|กินนอกบ้าน|มื้อเย็นนอกบ้าน/.test(lower),
+          workout: /workout|lift|lifting|gym|train|training|เวท|ออกกำลังกาย|ซ้อม/.test(lower),
+          rest: /rest day|rest|วันพัก|พัก/.test(lower),
+          tired: /tired|fatigue|exhausted|sleepy|poor sleep|bad sleep|เหนื่อย|เพลีย|ง่วง|นอนน้อย/.test(lower),
+          cokeZero: /coke zero|zero coke|diet coke|โค้กซีโร่|ซีโร่/.test(lower)
+        };
+
+        var tags = [];
+        if (flags.buffet) tags.push('Buffet');
+        if (flags.dinnerOut) tags.push('Dinner Out');
+        if (flags.workout) tags.push('Lifting / Workout');
+        if (flags.rest) tags.push('Rest Day');
+        if (flags.tired) tags.push('Fatigue / Low Sleep');
+        if (flags.cokeZero) tags.push('Coke Zero');
+
+        return { flags: flags, tags: tags };
+      }
+
+      function getRhrBaseline(refDate) {
+        var cutoff = shiftISO(refDate, -14);
+        var vals = [];
+        Object.keys(state.days).forEach(function (d) {
+          if (d <= refDate && d >= cutoff) {
+            var sl = state.days[d] && state.days[d].sleep;
+            if (sl && typeof sl.rhr === 'number' && sl.rhr > 0) {
+              vals.push(sl.rhr);
+            }
+          }
+        });
+        if (!vals.length) return null;
+        return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+      }
+
+      function renderTotals(totals) {
+        // Calories
+        document.getElementById('cal-total').textContent = fmtRange(totals.calMin, totals.calMax, 'kcal');
+        var calPct = Math.min(100, Math.max(0, (totals.calMid / TARGETS.calMax) * 100));
+        var calBar = document.getElementById('cal-bar');
+        calBar.style.width = calPct.toFixed(1) + '%';
+        calBar.className = 'progress-fill' + (totals.calMid > TARGETS.calMax ? ' amber' : '');
+
+        var calBadge = document.getElementById('cal-badge');
+        var calRemEl = document.getElementById('cal-remaining');
+        if (totals.calMid > TARGETS.calMax) {
+          var over = Math.round(totals.calMid - TARGETS.calMax);
+          calBadge.className = 'pill amber';
+          calBadge.textContent = 'Above Target';
+          calRemEl.textContent = 'Over target by ~' + over.toLocaleString() + ' kcal (no punishment needed)';
+        } else if (totals.calMid >= TARGETS.calMin) {
+          calBadge.className = 'pill';
+          calBadge.textContent = 'In Target Range';
+          calRemEl.textContent = 'Inside 2,100–2,300 kcal recomposition zone';
+        } else {
+          var remLow = Math.max(0, Math.round(TARGETS.calMin - totals.calMax));
+          var remHigh = Math.max(0, Math.round(TARGETS.calMax - totals.calMin));
+          calBadge.className = 'pill';
+          calBadge.textContent = 'Budget Left';
+          calRemEl.textContent = 'Remaining: ' + fmtRange(remLow, remHigh, 'kcal');
+        }
+
+        // Protein
+        document.getElementById('pro-total').textContent = fmtRange(totals.proMin, totals.proMax, 'g');
+        var proPct = Math.min(100, Math.max(0, (totals.proMid / TARGETS.proMax) * 100));
+        var proBar = document.getElementById('pro-bar');
+        proBar.style.width = proPct.toFixed(1) + '%';
+
+        var proBadge = document.getElementById('pro-badge');
+        var proRemEl = document.getElementById('pro-remaining');
+        if (totals.proMid >= TARGETS.proMin) {
+          proBadge.className = 'pill';
+          proBadge.textContent = 'Protein Hit';
+          proRemEl.textContent = 'Target met (130–150g range)';
+        } else {
+          var pLow = Math.max(0, Math.round(TARGETS.proMin - totals.proMax));
+          var pHigh = Math.max(0, Math.round(TARGETS.proMax - totals.proMin));
+          proBadge.className = 'pill sky';
+          proBadge.textContent = 'Muscle Target';
+          proRemEl.textContent = 'Remaining: ' + fmtRange(pLow, pHigh, 'g protein');
+        }
+
+        // Fat
+        document.getElementById('fat-total').textContent = fmtRange(totals.fatMin, totals.fatMax, 'g');
+        var fatPct = Math.min(100, Math.max(0, (totals.fatMid / TARGETS.fatMax) * 100));
+        var fatBar = document.getElementById('fat-bar');
+        fatBar.style.width = fatPct.toFixed(1) + '%';
+
+        var fatBadge = document.getElementById('fat-badge');
+        var fatRemEl = document.getElementById('fat-remaining');
+        if (totals.fatMid > TARGETS.fatMax) {
+          fatBadge.className = 'pill amber';
+          fatBadge.textContent = 'High Fat';
+          fatRemEl.textContent = 'Above 75g—keep remaining meals lean';
+        } else if (totals.fatMid >= TARGETS.fatMin) {
+          fatBadge.className = 'pill';
+          fatBadge.textContent = 'On Target';
+          fatRemEl.textContent = 'Inside 55–75g target window';
+        } else {
+          var fLow = Math.max(0, Math.round(TARGETS.fatMin - totals.fatMax));
+          var fHigh = Math.max(0, Math.round(TARGETS.fatMax - totals.fatMin));
+          fatBadge.className = 'pill violet';
+          fatBadge.textContent = 'Macro Range';
+          fatRemEl.textContent = 'To reach 55–75g: +' + fmtRange(fLow, fHigh, 'g fat');
+        }
+      }
+
+      function getActiveModelName() {
+        if (state.ai.modelPreset === 'custom') {
+          var custom = (state.ai.customModel || '').trim();
+          return custom || 'gemini-3-flash-preview';
+        }
+        return state.ai.modelPreset || 'gemini-3-flash-preview';
+      }
+        };
+      }
+
+      function normalizeAiState(rawAi) {
+        var base = {
+          apiKey: '',
+          modelPreset: 'gemini-3.8-flash',
+          customModel: '',
+          autoApply: false,
+          messages: []
+        };
+        if (!rawAi || typeof rawAi !== 'object') return base;
+        base.apiKey = typeof rawAi.apiKey === 'string' ? rawAi.apiKey : '';
+        base.modelPreset = typeof rawAi.modelPreset === 'string' && rawAi.modelPreset ? rawAi.modelPreset : 'gemini-3.8-flash';
+        base.customModel = typeof rawAi.customModel === 'string' ? rawAi.customModel : '';
+        base.autoApply = Boolean(rawAi.autoApply);
+        base.messages = Array.isArray(rawAi.messages) ? rawAi.messages.slice(-30) : [];
+        return base;
+      }
+
+      var state = safeReadStorage();
+      if (!state || typeof state !== 'object' || !state.days) {
+        state = createDefaultState();
+      }
+      if (!Array.isArray(state.weights)) {
+        state.weights = [];
+      }
+      state.ai = normalizeAiState(state.ai);
+
+      var currentDate = getTodayISO();
+      var pendingExtraction = null;
+      var isAiRequestInFlight = false;
+
+      function save() {
+        safeWriteStorage(state);
+      }
+
+      function showToast(message) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseRange(input) {
+        if (input === null || input === undefined) return { min: 0, max: 0, valid: false };
+        var str = String(input).trim();
+        if (!str) return { min: 0, max: 0, valid: false };
+        var matches = str.match(/-?\d+(\.\d+)?/g);
+        if (!matches || !matches.length) return { min: 0, max: 0, valid: false };
+        var nums = matches.map(Number).filter(function (n) { return !isNaN(n) && n >= 0; });
+        if (!nums.length) return { min: 0, max: 0, valid: false };
+        if (nums.length === 1) {
+          return { min: nums[0], max: nums[0], valid: true };
+        }
+        var a = Math.min(nums[0], nums[1]);
+        var b = Math.max(nums[0], nums[1]);
+        return { min: a, max: b, valid: true };
+      }
+
+      function fmtRange(minVal, maxVal, unit) {
+        var rMin = Math.round(minVal);
+        var rMax = Math.round(maxVal);
+        var suffix = unit ? ' ' + unit : '';
+        if (rMin === rMax) {
+          return rMin.toLocaleString() + suffix;
+        }
+        return rMin.toLocaleString() + '–' + rMax.toLocaleString() + suffix;
+      }
+
+      function getDayData(dateStr) {
+        if (!state.days[dateStr]) {
+          state.days[dateStr] = {
+            meals: [],
+            context: '',
+            sleep: null
+          };
+        }
+        if (!Array.isArray(state.days[dateStr].meals)) {
+          state.days[dateStr].meals = [];
+        }
+        if (typeof state.days[dateStr].context !== 'string') {
+          state.days[dateStr].context = '';
+        }
+        return state.days[dateStr];
+      }
+
+      function computeTotals(day) {
+        var calMin = 0, calMax = 0, proMin = 0, proMax = 0, fatMin = 0, fatMax = 0;
+        (day.meals || []).forEach(function (m) {
+          calMin += Number(m.calMin) || 0;
+          calMax += Number(m.calMax) || 0;
+          proMin += Number(m.proMin) || 0;
+          proMax += Number(m.proMax) || 0;
+          fatMin += Number(m.fatMin) || 0;
+          fatMax += Number(m.fatMax) || 0;
+        });
+        return {
+          calMin: calMin,
+          calMax: calMax,
+          calMid: (calMin + calMax) / 2,
+          proMin: proMin,
+          proMax: proMax,
+          proMid: (proMin + proMax) / 2,
+          fatMin: fatMin,
+          fatMax: fatMax,
+          fatMid: (fatMin + fatMax) / 2
+        };
+      }
+
+      function applyTheme() {
+        var t = state.theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var btn = document.getElementById('btn-theme');
+        if (btn) {
+          btn.textContent = t === 'light' ? 'Dark Mode' : 'Light Mode';
+        }
+      }
+
+      function renderPresets() {
+        var container = document.getElementById('presets-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        PRESETS.forEach(function (preset) {
+          var calR = parseRange(preset.cal);
+          var proR = parseRange(preset.pro);
+          var fatR = parseRange(preset.fat);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.innerHTML =
+            '<span class="preset-title">' + escapeHtml(preset.name) + '</span>' +
+            '<span class="preset-meta">' +
+              fmtRange(calR.min, calR.max, 'kcal') + ' · ' +
+              fmtRange(proR.min, proR.max, 'g P') + ' · ' +
+              fmtRange(fatR.min, fatR.max, 'g F') +
+            '</span>';
+
+          btn.addEventListener('click', function () {
+            addMeal(preset.name, preset.cal, preset.pro, preset.fat);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function addMeal(name, calInput, proInput, fatInput) {
+        var cleanName = String(name || '').trim();
+        if (!cleanName) {
+          showToast('Please enter a meal name');
+          return false;
+        }
+        var calR = parseRange(calInput);
+        var proR = parseRange(proInput);
+        var fatR = parseRange(fatInput);
+
+        if (!calR.valid) {
+          showToast('Enter valid calories (e.g. 450 or 400-500)');
+          return false;
+        }
+        if (!proR.valid) {
+          showToast('Enter valid protein in grams (e.g. 30 or 25-35)');
+          return false;
+        }
+        if (!fatR.valid) {
+          fatR = { min: 0, max: 0, valid: true };
+        }
+
+        var day = getDayData(currentDate);
+        day.meals.push({
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          name: cleanName,
+          calMin: calR.min,
+          calMax: calR.max,
+          proMin: proR.min,
+          proMax: proR.max,
+          fatMin: fatR.min,
+          fatMax: fatR.max
+        });
+
+        save();
+        renderAll();
+        showToast('Added ' + cleanName);
+        return true;
+      }
+
+      function detectContext(text) {
+        var lower = String(text || '').toLowerCase();
+        var flags = {
+          buffet: /buffet|บุฟเฟต์|บุฟเฟ่ต์|ชาบู|หมูกระทะ|ปิ้งย่าง/.test(lower),
+          dinnerOut: /dinner out|eat out|restaurant|กินนอกบ้าน|มื้อเย็นนอกบ้าน/.test(lower),
+          workout: /workout|lift|lifting|gym|train|training|เวท|ออกกำลังกาย|ซ้อม/.test(lower),
+          rest: /rest day|rest|วันพัก|พัก/.test(lower),
+          tired: /tired|fatigue|exhausted|sleepy|poor sleep|bad sleep|เหนื่อย|เพลีย|ง่วง|นอนน้อย/.test(lower),
+          cokeZero: /coke zero|zero coke|diet coke|โค้กซีโร่|ซีโร่/.test(lower)
+        };
+
+        var tags = [];
+        if (flags.buffet) tags.push('Buffet');
+        if (flags.dinnerOut) tags.push('Dinner Out');
+        if (flags.workout) tags.push('Lifting / Workout');
+        if (flags.rest) tags.push('Rest Day');
+        if (flags.tired) tags.push('Fatigue / Low Sleep');
+        if (flags.cokeZero) tags.push('Coke Zero');
+
+        return { flags: flags, tags: tags };
+      }
+
+      function getRhrBaseline(refDate) {
+        var cutoff = shiftISO(refDate, -14);
+        var vals = [];
+        Object.keys(state.days).forEach(function (d) {
+          if (d <= refDate && d >= cutoff) {
+            var sl = state.days[d] && state.days[d].sleep;
+            if (sl && typeof sl.rhr === 'number' && sl.rhr > 0) {
+              vals.push(sl.rhr);
+            }
+          }
+        });
+        if (!vals.length) return null;
+        return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+      }
+
+      function renderTotals(totals) {
+        // Calories
+        document.getElementById('cal-total').textContent = fmtRange(totals.calMin, totals.calMax, 'kcal');
+        var calPct = Math.min(100, Math.max(0, (totals.calMid / TARGETS.calMax) * 100));
+        var calBar = document.getElementById('cal-bar');
+        calBar.style.width = calPct.toFixed(1) + '%';
+        calBar.className = 'progress-fill' + (totals.calMid > TARGETS.calMax ? ' amber' : '');
+
+        var calBadge = document.getElementById('cal-badge');
+        var calRemEl = document.getElementById('cal-remaining');
+        if (totals.calMid > TARGETS.calMax) {
+          var over = Math.round(totals.calMid - TARGETS.calMax);
+          calBadge.className = 'pill amber';
+          calBadge.textContent = 'Above Target';
+          calRemEl.textContent = 'Over target by ~' + over.toLocaleString() + ' kcal (no punishment needed)';
+        } else if (totals.calMid >= TARGETS.calMin) {
+          calBadge.className = 'pill';
+          calBadge.textContent = 'In Target Range';
+          calRemEl.textContent = 'Inside 2,100–2,300 kcal recomposition zone';
+        } else {
+          var remLow = Math.max(0, Math.round(TARGETS.calMin - totals.calMax));
+          var remHigh = Math.max(0, Math.round(TARGETS.calMax - totals.calMin));
+          calBadge.className = 'pill';
+          calBadge.textContent = 'Budget Left';
+          calRemEl.textContent = 'Remaining: ' + fmtRange(remLow, remHigh, 'kcal');
+        }
+
+        // Protein
+        document.getElementById('pro-total').textContent = fmtRange(totals.proMin, totals.proMax, 'g');
+        var proPct = Math.min(100, Math.max(0, (totals.proMid / TARGETS.proMax) * 100));
+        var proBar = document.getElementById('pro-bar');
+        proBar.style.width = proPct.toFixed(1) + '%';
+
+        var proBadge = document.getElementById('pro-badge');
+        var proRemEl = document.getElementById('pro-remaining');
+        if (totals.proMid >= TARGETS.proMin) {
+          proBadge.className = 'pill';
+          proBadge.textContent = 'Protein Hit';
+          proRemEl.textContent = 'Target met (130–150g range)';
+        } else {
+          var pLow = Math.max(0, Math.round(TARGETS.proMin - totals.proMax));
+          var pHigh = Math.max(0, Math.round(TARGETS.proMax - totals.proMin));
+          proBadge.className = 'pill sky';
+          proBadge.textContent = 'Muscle Target';
+          proRemEl.textContent = 'Remaining: ' + fmtRange(pLow, pHigh, 'g protein');
+        }
+
+        // Fat
+        document.getElementById('fat-total').textContent = fmtRange(totals.fatMin, totals.fatMax, 'g');
+        var fatPct = Math.min(100, Math.max(0, (totals.fatMid / TARGETS.fatMax) * 100));
+        var fatBar = document.getElementById('fat-bar');
+        fatBar.style.width = fatPct.toFixed(1) + '%';
+
+        var fatBadge = document.getElementById('fat-badge');
+        var fatRemEl = document.getElementById('fat-remaining');
+        if (totals.fatMid > TARGETS.fatMax) {
+          fatBadge.className = 'pill amber';
+          fatBadge.textContent = 'High Fat';
+          fatRemEl.textContent = 'Above 75g—keep remaining meals lean';
+        } else if (totals.fatMid >= TARGETS.fatMin) {
+          fatBadge.className = 'pill';
+          fatBadge.textContent = 'On Target';
+          fatRemEl.textContent = 'Inside 55–75g target window';
+        } else {
+          var fLow = Math.max(0, Math.round(TARGETS.fatMin - totals.fatMax));
+          var fHigh = Math.max(0, Math.round(TARGETS.fatMax - totals.fatMin));
+          fatBadge.className = 'pill violet';
+          fatBadge.textContent = 'Macro Range';
+          fatRemEl.textContent = 'To reach 55–75g: +' + fmtRange(fLow, fHigh, 'g fat');
+        }
+      }
+
+      function getActiveModelName() {
+        if (state.ai.modelPreset === 'custom') {
+          var custom = (state.ai.customModel || '').trim();
+          return custom || 'gemini-3.8-flash';
+        }
+        return state.ai.modelPreset || 'gemini-3.8-flash';
+      }
+
+      function renderAiSettingsUI() {
+        var keyInput = document.getElementById('ai-api-key');
+        var selectEl = document.getElementById('ai-model-select');
+        var customWrap = document.getElementById('ai-custom-model-wrap');
+        var customInput = document.getElementById('ai-custom-model');
+        var statusPill = document.getElementById('ai-key-status');
+        var autoApplyEl = document.getElementById('ai-auto-apply');
+
+        if (document.activeElement !== keyInput) {
+          keyInput.value = state.ai.apiKey || '';
+        }
+        selectEl.value = state.ai.modelPreset || 'gemini-3.8-flash';
+        if (document.activeElement !== customInput) {
+          customInput.value = state.ai.customModel || '';
+        }
+        if (state.ai.modelPreset === 'custom') {
+          customWrap.classList.remove('hidden');
+        } else {
+          customWrap.classList.add('hidden');
+        }
+
+        if (state.ai.apiKey && state.ai.apiKey.trim().length > 0) {
+          statusPill.className = 'pill';
+          statusPill.textContent = 'Key Saved (' + getActiveModelName() + ')';
+        } else {
+          statusPill.className = 'pill amber';
+          statusPill.textContent = 'Key Not Set';
+        }
+
+        autoApplyEl.checked = Boolean(state.ai.autoApply);
+      }
+
+      function renderChatMessages() {
+        var box = document.getElementById('ai-chat-messages');
+        if (!box) return;
+        box.innerHTML = '';
+
+        if (!state.ai.messages.length) {
+          var welcome = document.createElement('div');
+          welcome.className = 'chat-msg assistant';
+          welcome.innerHTML =
+            '<strong>Recomp Coach:</strong> Tell me what you ate, your sleep (hours, RHR, % deep sleep), morning weight, or today’s plan (buffet, lifting, rest) in English or Thai. I’ll give practical recomposition advice and prepare log updates for you.';
+          box.appendChild(welcome);
+          return;
+        }
+
+        state.ai.messages.forEach(function (m) {
+          var div = document.createElement('div');
+          var roleClass = m.role === 'user' ? 'user' : (m.role === 'error' ? 'error' : 'assistant');
+          div.className = 'chat-msg ' + roleClass;
+          var prefix = m.role === 'user' ? '<strong>You:</strong> ' : (m.role === 'error' ? '<strong>Coach Notice:</strong> ' : '<strong>Coach:</strong> ');
+          div.innerHTML = prefix + escapeHtml(m.text || '').replace(/\n/g, '<br>');
+          box.appendChild(div);
+        });
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function summarizeExtraction(ext) {
+        if (!ext || typeof ext !== 'object') return [];
+        var lines = [];
+        if (Array.isArray(ext.meals) && ext.meals.length) {
+          ext.meals.forEach(function (m) {
+            if (!m || !m.name) return;
+            var calStr = fmtRange(m.calMin || 0, m.calMax || 0, 'kcal');
+            var proStr = fmtRange(m.proMin || 0, m.proMax || 0, 'g P');
+            var fatStr = fmtRange(m.fatMin || 0, m.fatMax || 0, 'g F');
+            lines.push('Meal: <strong>' + escapeHtml(m.name) + '</strong> (' + calStr + ' · ' + proStr + ' · ' + fatStr + ')');
+          });
+        }
+        if (ext.sleep && typeof ext.sleep.hours === 'number' && ext.sleep.hours > 0) {
+          var sParts = [ext.sleep.hours + 'h sleep'];
+          if (typeof ext.sleep.rhr === 'number' && ext.sleep.rhr > 0) sParts.push(ext.sleep.rhr + ' bpm RHR');
+          if (typeof ext.sleep.deep === 'number' && ext.sleep.deep >= 0) sParts.push(ext.sleep.deep + '% deep');
+          lines.push('Sleep: <strong>' + sParts.join(' · ') + '</strong>');
+        }
+        if (typeof ext.weightKg === 'number' && ext.weightKg > 0) {
+          lines.push('Morning Weight: <strong>' + ext.weightKg.toFixed(1) + ' kg</strong>');
+        }
+        if (typeof ext.contextNote === 'string' && ext.contextNote.trim()) {
+          lines.push('Context Note: <strong>' + escapeHtml(ext.contextNote.trim()) + '</strong>');
+        }
+        return lines;
+      }
+
+      function renderExtractionPreview() {
+        var panel = document.getElementById('ai-extraction-preview');
+        var itemsEl = document.getElementById('ai-extraction-items');
+        var statusEl = document.getElementById('ai-extraction-status');
+        if (!panel || !itemsEl) return;
+
+        if (!pendingExtraction) {
+          panel.classList.add('hidden');
+          itemsEl.innerHTML = '';
+          return;
+        }
+
+        var lines = summarizeExtraction(pendingExtraction);
+        if (!lines.length) {
+          panel.classList.add('hidden');
+          return;
+        }
+
+        panel.classList.remove('hidden');
+        statusEl.textContent = 'Target date: ' + currentDate;
+        itemsEl.innerHTML = lines.map(function (line) {
+          return '<div>• ' + line + '</div>';
+        }).join('');
+      }
+
+      function applyExtractionToCurrentDate(ext) {
+        if (!ext || typeof ext !== 'object') return false;
+        var day = getDayData(currentDate);
+        var appliedCount = 0;
+
+        if (Array.isArray(ext.meals)) {
+          ext.meals.forEach(function (m) {
+            if (!m || typeof m.name !== 'string' || !m.name.trim()) return;
+            var cMin = Math.max(0, Number(m.calMin) || 0);
+            var cMax = Math.max(cMin, Number(m.calMax) || cMin);
+            var pMin = Math.max(0, Number(m.proMin) || 0);
+            var pMax = Math.max(pMin, Number(m.proMax) || pMin);
+            var fMin = Math.max(0, Number(m.fatMin) || 0);
+            var fMax = Math.max(fMin, Number(m.fatMax) || fMin);
+            day.meals.push({
+              id: 'm_ai_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+              name: m.name.trim(),
+              calMin: cMin, calMax: cMax,
+              proMin: pMin, proMax: pMax,
+              fatMin: fMin, fatMax: fMax
+            });
+            appliedCount++;
+          });
+        }
+
+        if (ext.sleep && typeof ext.sleep.hours === 'number' && ext.sleep.hours > 0 && ext.sleep.hours <= 18) {
+          var existingSleep = day.sleep || { hours: 0, rhr: null, deep: null };
+          day.sleep = {
+            hours: Math.round(ext.sleep.hours * 10) / 10,
+            rhr: (typeof ext.sleep.rhr === 'number' && ext.sleep.rhr > 0) ? Math.round(ext.sleep.rhr) : existingSleep.rhr,
+            deep: (typeof ext.sleep.deep === 'number' && ext.sleep.deep >= 0) ? Math.round(ext.sleep.deep) : existingSleep.deep
+          };
+          appliedCount++;
+        }
+
+        if (typeof ext.weightKg === 'number' && ext.weightKg >= 35 && ext.weightKg <= 250) {
+          var roundedKg = Math.round(ext.weightKg * 10) / 10;
+          var wIdx = state.weights.findIndex(function (w) { return w.date === currentDate; });
+          if (wIdx >= 0) {
+            state.weights[wIdx].kg = roundedKg;
+          } else {
+            state.weights.push({ date: currentDate, kg: roundedKg });
+          }
+          appliedCount++;
+        }
+
+        if (typeof ext.contextNote === 'string' && ext.contextNote.trim()) {
+          var note = ext.contextNote.trim();
+          if (!day.context) {
+            day.context = note;
+          } else if (day.context.toLowerCase().indexOf(note.toLowerCase()) === -1) {
+            day.context = day.context + '; ' + note;
+          }
+          appliedCount++;
+        }
+
+        if (appliedCount > 0) {
+          save();
+          renderAll();
+          return true;
+        }
+        return false;
+      }
+
+      function buildGeminiPayload(userText) {
+        var day = getDayData(currentDate);
+        var totals = computeTotals(day);
+        var sortedWeights = state.weights.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+        var latestWeight = sortedWeights.length ? sortedWeights[sortedWeights.length - 1].kg + ' kg (' + sortedWeights[sortedWeights.length - 1].date + ')' : 'none logged';
+
+        var systemPrompt = [
+          'You are a practical body recomposition & nutrition coach for a 31-year-old Thai male (178 cm, ~75 kg, lifting 3-4x/week, Thai-food-friendly, non-restrictive).',
+          'Daily targets: 2,100-2,300 kcal, 130-150g protein, 55-75g fat.',
+          'Active date being logged: ' + currentDate + '.',
+          'Current totals for ' + currentDate + ': ' + fmtRange(totals.calMin, totals.calMax, 'kcal') + ', ' + fmtRange(totals.proMin, totals.proMax, 'g protein') + ', ' + fmtRange(totals.fatMin, totals.fatMax, 'g fat').',
+          'Current context note: ' + (day.context || 'none') + '. Latest weight: ' + latestWeight + '.',
+          'Respond naturally in the user\'s language (English or Thai) with concise, actionable advice.',
+          'Also extract any explicit or reasonably estimated structured log updates mentioned by the user (meals, sleep hours/RHR/% deep sleep, morning weight in kg, or context note). Only include fields clearly supported by the conversation; use null or empty arrays when nothing new is mentioned.'
+        ].join(' ');
+
+        var historyTurns = state.ai.messages
+          .filter(function (m) { return m.role === 'user' || m.role === 'assistant'; })
+          .slice(-8)
+          .map(function (m) {
+            return {
+              role: m.role === 'user' ? 'user' : 'model',
+              parts: [{ text: m.text }]
+            };
+          });
+
+        historyTurns.push({
+          role: 'user',
+          parts: [{ text: userText }]
+        });
+
+        return {
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: historyTurns,
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                reply: { type: 'STRING' },
+                extraction: {
+                  type: 'OBJECT',
+                  properties: {
+                    meals: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          name: { type: 'STRING' },
+                          calMin: { type: 'NUMBER' },
+                          calMax: { type: 'NUMBER' },
+                          proMin: { type: 'NUMBER' },
+                          proMax: { type: 'NUMBER' },
+                          fatMin: { type: 'NUMBER' },
+                          fatMax: { type: 'NUMBER' }
+                        },
+                        required: ['name', 'calMin', 'calMax', 'proMin', 'proMax', 'fatMin', 'fatMax']
+                      }
+                    },
+                    sleep: {
+                      type: 'OBJECT',
+                      nullable: true,
+                      properties: {
+                        hours: { type: 'NUMBER', nullable: true },
+                        rhr: { type: 'NUMBER', nullable: true },
+                        deep: { type: 'NUMBER', nullable: true }
+                      }
+                    },
+                    weightKg: { type: 'NUMBER', nullable: true },
+                    contextNote: { type: 'STRING', nullable: true }
+                  },
+                  required: ['meals']
+                }
+              },
+              required: ['reply', 'extraction']
+            }
+          }
+        };
+      }
+
+      async function sendChatToGemini(userText) {
+        var apiKey = (state.ai.apiKey || '').trim();
+        if (!apiKey) {
+          state.ai.messages.push({ role: 'user', text: userText });
+          state.ai.messages.push({
+            role: 'error',
+            text: 'No Gemini API key set yet. Click "AI Settings" at the top to paste and save your key (stored locally in this browser).'
+          });
+          document.getElementById('ai-settings-drawer').classList.remove('hidden');
+          save();
+          renderChatMessages();
+          return;
+        }
+
+        var modelName = getActiveModelName();
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
+        state.ai.messages.push({ role: 'user', text: userText });
+        save();
+        renderChatMessages();
+
+        isAiRequestInFlight = true;
+        var sendBtn = document.getElementById('btn-send-chat');
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Thinking...';
+
+        try {
+          var res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildGeminiPayload(userText))
+          });
+
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            var apiErrMsg = (data && data.error && data.error.message) ? data.error.message : ('Request failed with status ' + res.status);
+            if (res.status === 429) {
+              apiErrMsg = 'Quota / rate limit reached on ' + modelName + '. Wait a moment or try switching models in AI Settings.';
+            }
+            throw new Error(apiErrMsg);
+          }
+
+          var candidateText = data &&
+            data.candidates &&
+            data.candidates[0] &&
+            data.candidates[0].content &&
+            data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] &&
+            data.candidates[0].content.parts[0].text;
+
+          if (!candidateText) {
+            throw new Error('Empty response received from Gemini.');
+          }
+
+          var parsed = JSON.parse(candidateText);
+          var replyText = (parsed && typeof parsed.reply === 'string' && parsed.reply.trim())
+            ? parsed.reply.trim()
+            : 'Got it—I checked your note.';
+
+          state.ai.messages.push({ role: 'assistant', text: replyText });
+
+          var ext = parsed && parsed.extraction ? parsed.extraction : null;
+          var hasItems = ext && summarizeExtraction(ext).length > 0;
+
+          if (hasItems) {
+            if (state.ai.autoApply) {
+              if (applyExtractionToCurrentDate(ext)) {
+                pendingExtraction = null;
+                showToast('Auto-applied AI updates to ' + currentDate);
+              }
+            } else {
+              pendingExtraction = ext;
+            }
+          } else {
+            pendingExtraction = null;
+          }
+
+          save();
+          renderChatMessages();
+          renderExtractionPreview();
+        } catch (err) {
+          var errMsg = (err && err.message) ? err.message : 'Unable to reach Gemini API.';
+          state.ai.messages.push({ role: 'error', text: errMsg });
+          save();
+          renderChatMessages();
+          showToast('AI request failed');
+        } finally {
+          isAiRequestInFlight = false;
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send';
+        }
+      }
+
+      // Render Meals List
+      function renderMeals(day) {
+        var list = document.getElementById('meals-list');
+        document.getElementById('meal-count').textContent = String(day.meals.length);
+        list.innerHTML = '';
+
+        if (!day.meals.length) {
+          list.innerHTML = '<div class="muted small" style="padding:8px 0;">No meals logged for ' + escapeHtml(currentDate) + '. Tap a preset or add a custom meal above.</div>';
+          return;
+        }
+
+        day.meals.forEach(function (m) {
+          var item = document.createElement('div');
+          item.className = 'list-item';
+          item.innerHTML =
+            '<div class="list-item-main">' +
+              '<div class="list-item-title">' + escapeHtml(m.name) + '</div>' +
+              '<div class="list-item-sub">' +
+                fmtRange(m.calMin, m.calMax, 'kcal') + ' · ' +
+                fmtRange(m.proMin, m.proMax, 'g P') + ' · ' +
+                fmtRange(m.fatMin, m.fatMax, 'g F') +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger-ghost" aria-label="Delete meal">Delete</button>';
+
+          item.querySelector('button').addEventListener('click', function () {
+            day.meals = day.meals.filter(function (x) { return x.id !== m.id; });
+            save();
+            renderAll();
+            showToast('Deleted meal');
+          });
+          list.appendChild(item);
+        });
+      }
+
+      // Render Context & Dietitian Suggestions
+      function renderContextAndDietitian(day, totals) {
+        var input = document.getElementById('context-input');
+        if (document.activeElement !== input) {
+          input.value = day.context || '';
+        }
+
+        var ctx = detectContext(day.context);
+        var tagsEl = document.getElementById('context-tags');
+        if (ctx.tags.length) {
+          tagsEl.innerHTML = ctx.tags.map(function (t) {
+            return '<span class="pill">' + escapeHtml(t) + '</span>';
+          }).join('');
+        } else {
+          tagsEl.innerHTML = '<span class="muted small">Detected tags will appear here (buffet, workout, rest, tired, coke zero, dinner out).</span>';
+        }
+
+        var bullets = [];
+        var remCalLow = Math.max(0, Math.round(TARGETS.calMin - totals.calMax));
+        var remCalHigh = Math.max(0, Math.round(TARGETS.calMax - totals.calMin));
+        var remProLow = Math.max(0, Math.round(TARGETS.proMin - totals.proMax));
+        var remProHigh = Math.max(0, Math.round(TARGETS.proMax - totals.proMin));
+
+        if (totals.calMid > TARGETS.calMax) {
+          bullets.push('<strong>Over budget:</strong> No need to starve or do extra cardio—just return to 2,100–2,300 kcal tomorrow.');
+        } else {
+          bullets.push('<strong>Budget left:</strong> ' + fmtRange(remCalLow, remCalHigh, 'kcal') + ' and ' + fmtRange(remProLow, remProHigh, 'g protein') + '.');
+        }
+
+        if (ctx.flags.buffet || ctx.flags.dinnerOut) {
+          bullets.push('<strong>Buffet / Dinner Out:</strong> Eat protein & veggies first, carbs second. One plate at a time, wait 10 min before round 2, skip sugary drinks.');
+        }
+
+        if (ctx.flags.workout && ctx.flags.buffet) {
+          bullets.push('<strong>Lifting + Buffet:</strong> Avoid lifting right after a heavy buffet—lift before eating or train fresh tomorrow.');
+        } else if (ctx.flags.workout) {
+          bullets.push('<strong>Workout Day:</strong> Place most carbs around your lifting session and hit 130–150g protein for recovery.');
+        } else if (ctx.flags.rest) {
+          bullets.push('<strong>Rest Day:</strong> Keep calories and protein on target—muscles grow during recovery, even on consecutive rest days.');
+        }
+
+        if (ctx.flags.cokeZero) {
+          bullets.push('<strong>Coke Zero:</strong> Totally fine (~0 kcal), 1–2 cans/day is no issue.');
+        }
+
+        if (ctx.flags.tired) {
+          bullets.push('<strong>Fatigue / Sleep:</strong> Keep protein high (130–150g) to control hunger, hydrate well, and don’t overreact to scale water shifts.');
+        }
+
+        // Sleep recovery cue integration
+        if (day.sleep) {
+          var baseline = getRhrBaseline(currentDate);
+          if (day.sleep.hours < 6.5) {
+            bullets.push('<strong>Short Sleep (' + day.sleep.hours + 'h):</strong> Watch hunger/cravings today and prioritize protein + recovery.');
+          }
+          if (baseline !== null && typeof day.sleep.rhr === 'number' && day.sleep.rhr - baseline >= 4) {
+            bullets.push('<strong>Elevated RHR (' + day.sleep.rhr + ' vs ' + baseline.toFixed(0) + ' bpm avg):</strong> Extra fatigue/strain detected—ease off max intensity if you feel sluggish.');
+          }
+        }
+
+        if (remProLow > 25 && !ctx.flags.buffet) {
+          bullets.push('<strong>Quick Protein Idea:</strong> 7-Eleven chicken breast (24g P) + 2 boiled eggs (12g P), or Greek yogurt + whey (49g P).');
+        }
+
+        var ul = document.getElementById('dietitian-list');
+        ul.innerHTML = bullets.map(function (b) {
+          return '<li>' + b + '</li>';
+        }).join('');
+      }
+
+      // Render Sleep Routine
+      function renderSleep(day) {
+        var hEl = document.getElementById('sleep-hours');
+        var rEl = document.getElementById('sleep-rhr');
+        var dEl = document.getElementById('sleep-deep');
+        var box = document.getElementById('sleep-summary');
+
+        if (day.sleep) {
+          hEl.value = day.sleep.hours;
+          rEl.value = day.sleep.rhr !== null ? day.sleep.rhr : '';
+          dEl.value = day.sleep.deep !== null ? day.sleep.deep : '';
+
+          var baseline = getRhrBaseline(currentDate);
+          var parts = ['<strong>' + day.sleep.hours + 'h</strong> sleep'];
+          if (day.sleep.rhr !== null) parts.push('<strong>' + day.sleep.rhr + ' bpm</strong> RHR');
+          if (day.sleep.deep !== null) parts.push('<strong>' + day.sleep.deep + '%</strong> deep');
+
+          var cue = 'Solid recovery baseline—ready for normal training.';
+          if (day.sleep.hours < 6.5) {
+            cue = 'Short sleep (<6.5h): keep protein steady and avoid pushing to absolute failure if drained.';
+          } else if (baseline !== null && day.sleep.rhr !== null && day.sleep.rhr - baseline >= 4) {
+            cue = 'RHR is +' + (day.sleep.rhr - baseline).toFixed(1) + ' bpm above your ' + baseline.toFixed(0) + ' bpm baseline—extra strain or late/heavy meal effect.';
+          } else if (baseline !== null && day.sleep.rhr !== null) {
+            cue = 'RHR is right around your ' + baseline.toFixed(0) + ' bpm baseline—good readiness.';
+          }
+
+          box.innerHTML =
+            '<div style="font-size:14px; margin-bottom:4px;">' + parts.join(' · ') + '</div>' +
+            '<div class="small" style="margin-bottom:4px;">' + escapeHtml(cue) + '</div>' +
+            '<div class="muted small">Note: Wearable % deep sleep is a rough trend estimate—focus on total hours & how you feel.</div>';
+        } else {
+          hEl.value = '';
+          rEl.value = '';
+          dEl.value = '';
+          box.innerHTML = '<div class="muted small">No sleep logged for ' + escapeHtml(currentDate) + '. Enter hours, RHR, and % deep sleep above.</div>';
+        }
+      }
+
+      // Render Weight & Weekly Check-In
+      function renderWeights() {
+        var sorted = state.weights.slice().sort(function (a, b) {
+          return a.date.localeCompare(b.date);
+        });
+
+        var box = document.getElementById('weight-summary');
+        var list = document.getElementById('weight-list');
+        list.innerHTML = '';
+
+        if (!sorted.length) {
+          box.innerHTML = '<div class="muted small">Log your morning weight to calculate your 7-day rolling average and weekly check-in rule.</div>';
+          return;
+        }
+
+        // 7-day rolling average (last 7 entries or within 7 days of latest)
+        var latest = sorted[sorted.length - 1];
+        var cutoff7 = shiftISO(latest.date, -6);
+        var last7 = sorted.filter(function (w) { return w.date >= cutoff7; });
+        var avg7 = last7.reduce(function (s, w) { return s + w.kg; }, 0) / last7.length;
+
+        // Previous window for weekly rate of change
+        var prior = sorted.filter(function (w) { return w.date < cutoff7; });
+        var rateText = 'Need 2+ weeks of logs for weekly rate';
+        var ruleBadge = '<span class="pill">Stay Steady</span>';
+        var ruleMsg = 'Stay steady on 2,100–2,300 kcal and 130–150g protein.';
+
+        if (prior.length >= 1) {
+          var prevSlice = prior.slice(-7);
+          var prevAvg = prevSlice.reduce(function (s, w) { return s + w.kg; }, 0) / prevSlice.length;
+          var diff = avg7 - prevAvg;
+          var oldestDate = sorted[0].date;
+          var daysSpan = Math.max(7, Math.round((new Date(latest.date) - new Date(oldestDate)) / 86400000));
+          var weeksSpan = Math.max(1, daysSpan / 7);
+          var weeklyRate = diff / Math.min(weeksSpan, 2);
+
+          rateText = 'Weekly change: ' + (weeklyRate >= 0 ? '+' : '') + weeklyRate.toFixed(2) + ' kg/wk';
+
+          if (weeklyRate < -0.5) {
+            ruleBadge = '<span class="pill amber">Eat More (+150–200 kcal)</span>';
+            ruleMsg = 'Losing >0.5 kg/week—add ~150–200 kcal/day to protect muscle mass.';
+          } else if (daysSpan >= 14 && Math.abs(diff) < 0.15) {
+            ruleBadge = '<span class="pill sky">Cut ~150 kcal</span>';
+            ruleMsg = 'Weight flat over 2–3 weeks—trim ~150 kcal/day while keeping protein at 130–150g.';
+          }
+        }
+
+        box.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">' +
+            '<div><span class="muted small">7-Day Avg: </span><strong style="font-size:18px;">' + avg7.toFixed(2) + ' kg</strong></div>' +
+            ruleBadge +
+          '</div>' +
+          '<div class="muted small" style="margin-bottom:4px;">' + escapeHtml(rateText) + '</div>' +
+          '<div class="small">' + escapeHtml(ruleMsg) + '</div>';
+
+        sorted.slice().reverse().forEach(function (w) {
+          var item = document.createElement('div');
+          item.className = 'list-item';
+          item.innerHTML =
+            '<div><strong>' + w.kg.toFixed(1) + ' kg</strong> <span class="muted small">· ' + escapeHtml(w.date) + '</span></div>' +
+            '<button type="button" class="btn btn-danger-ghost" aria-label="Delete weight">Delete</button>';
+          item.querySelector('button').addEventListener('click', function () {
+            state.weights = state.weights.filter(function (x) { return x.date !== w.date; });
+            save();
+            renderWeights();
+            showToast('Deleted weight entry');
+          });
+          list.appendChild(item);
+        });
+      }
+
+      function renderAll() {
+        document.getElementById('date-picker').value = currentDate;
+        var aiDateEl = document.getElementById('ai-target-date');
+        if (aiDateEl) aiDateEl.textContent = currentDate;
+        var day = getDayData(currentDate);
+        var totals = computeTotals(day);
+        renderTotals(totals);
+        renderMeals(day);
+        renderContextAndDietitian(day, totals);
+        renderSleep(day);
+        renderWeights();
+        renderAiSettingsUI();
+        renderChatMessages();
+        renderExtractionPreview();
+        updateStorageStatus();
+      }
+
+      // Event Listeners
+      document.getElementById('btn-ai-settings').addEventListener('click', function () {
+        document.getElementById('ai-settings-drawer').classList.toggle('hidden');
+        renderAiSettingsUI();
+      });
+
+      document.getElementById('ai-model-select').addEventListener('change', function (e) {
+        state.ai.modelPreset = e.target.value;
+        renderAiSettingsUI();
+      });
+
+      document.getElementById('btn-save-ai-settings').addEventListener('click', function () {
+        state.ai.apiKey = document.getElementById('ai-api-key').value.trim();
+        state.ai.modelPreset = document.getElementById('ai-model-select').value;
+        state.ai.customModel = document.getElementById('ai-custom-model').value.trim();
+        save();
+        renderAiSettingsUI();
+        showToast('Saved AI settings locally');
+      });
+
+      document.getElementById('btn-clear-ai-key').addEventListener('click', function () {
+        state.ai.apiKey = '';
+        document.getElementById('ai-api-key').value = '';
+        save();
+        renderAiSettingsUI();
+        showToast('Cleared saved API key');
+      });
+
+      document.getElementById('ai-auto-apply').addEventListener('change', function (e) {
+        state.ai.autoApply = Boolean(e.target.checked);
+        save();
+        if (state.ai.autoApply && pendingExtraction) {
+          if (applyExtractionToCurrentDate(pendingExtraction)) {
+            pendingExtraction = null;
+            renderExtractionPreview();
+            showToast('Applied pending AI items to ' + currentDate);
+          }
+        }
+      });
+
+      document.getElementById('btn-clear-chat').addEventListener('click', function () {
+        state.ai.messages = [];
+        pendingExtraction = null;
+        save();
+        renderChatMessages();
+        renderExtractionPreview();
+        showToast('Cleared AI chat');
+      });
+
+      document.getElementById('btn-apply-extraction').addEventListener('click', function () {
+        if (!pendingExtraction) return;
+        if (applyExtractionToCurrentDate(pendingExtraction)) {
+          pendingExtraction = null;
+          renderExtractionPreview();
+          showToast('Applied extracted items to ' + currentDate);
+        } else {
+          showToast('Nothing to apply');
+        }
+      });
+
+      document.getElementById('btn-dismiss-extraction').addEventListener('click', function () {
+        pendingExtraction = null;
+        renderExtractionPreview();
+      });
+
+      document.getElementById('ai-chat-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (isAiRequestInFlight) return;
+        var input = document.getElementById('ai-chat-input');
+        var text = (input.value || '').trim();
+        if (!text) return;
+        input.value = '';
+        sendChatToGemini(text);
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        save();
+        applyTheme();
+      });
+
+      document.getElementById('date-picker').addEventListener('change', function (e) {
+        if (e.target.value) {
+          currentDate = e.target.value;
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-prev-day').addEventListener('click', function () {
+        currentDate = shiftISO(currentDate, -1);
+        renderAll();
+      });
+
+      document.getElementById('btn-next-day').addEventListener('click', function () {
+        currentDate = shiftISO(currentDate, 1);
+        renderAll();
+      });
+
+      document.getElementById('btn-today').addEventListener('click', function () {
+        currentDate = getTodayISO();
+        renderAll();
+        showToast('Switched to Today');
+      });
+
+      // Custom Meal Form
+      document.getElementById('meal-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nameEl = document.getElementById('meal-name');
+        var calEl = document.getElementById('meal-cal');
+        var proEl = document.getElementById('meal-pro');
+        var fatEl = document.getElementById('meal-fat');
+
+        if (addMeal(nameEl.value, calEl.value, proEl.value, fatEl.value)) {
+          nameEl.value = '';
+          calEl.value = '';
+          proEl.value = '';
+          fatEl.value = '';
+          nameEl.focus();
+        }
+      });
+
+      document.getElementById('btn-clear-meals').addEventListener('click', function () {
+        var day = getDayData(currentDate);
+        if (!day.meals.length) {
+          showToast('No meals to clear');
+          return;
+        }
+        day.meals = [];
+        save();
+        renderAll();
+        showToast('Cleared meals for ' + currentDate);
+      });
+
+      // Context Auto-Save & Button
+      var contextInput = document.getElementById('context-input');
+      contextInput.addEventListener('input', function () {
+        var day = getDayData(currentDate);
+        day.context = contextInput.value;
+        save();
+        renderContextAndDietitian(day, computeTotals(day));
+      });
+
+      document.getElementById('btn-save-context').addEventListener('click', function () {
+        var day = getDayData(currentDate);
+        day.context = contextInput.value.trim();
+        save();
+        renderContextAndDietitian(day, computeTotals(day));
+        showToast('Saved context');
+      });
+
+      // Sleep Form
+      document.getElementById('sleep-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var hours = parseFloat(document.getElementById('sleep-hours').value);
+        var rhrRaw = document.getElementById('sleep-rhr').value.trim();
+        var deepRaw = document.getElementById('sleep-deep').value.trim();
+
+        if (isNaN(hours) || hours < 0 || hours > 18) {
+          showToast('Enter valid sleep hours (0–18)');
+          return;
+        }
+
+        var rhr = rhrRaw === '' ? null : parseInt(rhrRaw, 10);
+        var deep = deepRaw === '' ? null : parseInt(deepRaw, 10);
+        if ((rhr !== null && isNaN(rhr)) || (deep !== null && isNaN(deep))) {
+          showToast('Enter valid numbers for RHR and % Deep Sleep');
+          return;
+        }
+
+        var day = getDayData(currentDate);
+        day.sleep = { hours: Math.round(hours * 10) / 10, rhr: rhr, deep: deep };
+        save();
+        renderAll();
+        showToast('Saved morning sleep log');
+      });
+
+      // Weight Form
+      document.getElementById('weight-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('weight-input');
+        var kg = parseFloat(input.value);
+        if (isNaN(kg) || kg < 35 || kg > 250) {
+          showToast('Enter a valid weight in kg');
+          return;
+        }
+        kg = Math.round(kg * 10) / 10;
+        var idx = state.weights.findIndex(function (w) { return w.date === currentDate; });
+        if (idx >= 0) {
+          state.weights[idx].kg = kg;
+        } else {
+          state.weights.push({ date: currentDate, kg: kg });
+        }
+        input.value = '';
+        save();
+        renderWeights();
+        showToast('Logged ' + kg.toFixed(1) + ' kg for ' + currentDate);
+      });
+
+      // Export JSON
+      document.getElementById('btn-export').addEventListener('click', function () {
+        try {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'recomp-tracker-' + getTodayISO() + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup');
+        } catch (err) {
+          showToast('Export failed');
+        }
+      });
+
+      // Import JSON
+      var importInput = document.getElementById('input-import');
+      document.getElementById('btn-import').addEventListener('click', function () {
+        importInput.value = '';
+        importInput.click();
+      });
+
+      importInput.addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            var parsed = JSON.parse(String(evt.target.result || ''));
+            if (!parsed || typeof parsed !== 'object' || !parsed.days) {
+              showToast('Invalid backup file');
+              return;
+            }
+            state = {
+              theme: parsed.theme === 'light' ? 'light' : 'dark',
+              days: parsed.days || {},
+              weights: Array.isArray(parsed.weights) ? parsed.weights : [],
+              ai: normalizeAiState(parsed.ai)
+            };
+            save();
+            applyTheme();
+            renderAll();
+            showToast('Imported JSON backup');
+          } catch (err) {
+            showToast('Could not read JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Boot
+      applyTheme();
+      renderPresets();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
