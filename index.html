@@ -1,1246 +1,1080 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recomp & Nutrition Tracker — 31M Thai Recomp</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            slatebg: '#0b0f17',
-            carddark: '#121826',
-            cardborder: '#1f293d',
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.5);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp Tracker</title>
+<style>
+:root {
+  --bg: #0f1216; --card: #181d24; --card2: #1f2630; --text: #e8ecf1; --muted: #93a0b0;
+  --line: #2a3340; --accent: #4ea1ff; --good: #3ecf8e; --warn: #f5b942; --bad: #ff6b6b;
+  --radius: 12px;
+}
+[data-theme="light"] {
+  --bg: #f3f5f8; --card: #ffffff; --card2: #eef1f5; --text: #1a2230; --muted: #5d6b7c;
+  --line: #d8dee6; --accent: #1f6feb; --good: #16a06b; --warn: #c98a00; --bad: #d63b3b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif; }
+body { padding: 0 0 80px; }
+h1 { font-size: 1.15rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 10px; }
+h3 { font-size: .9rem; margin: 12px 0 6px; color: var(--muted); font-weight: 600; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+input, select, textarea { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; min-width: 0; }
+textarea { min-height: 70px; resize: vertical; }
+label { display: block; font-size: .8rem; color: var(--muted); margin: 8px 0 3px; }
+#header { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#header .spacer { flex: 1; }
+#header input[type="date"] { width: auto; }
+main { max-width: 1200px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; align-items: start; } }
+.col { display: grid; gap: 14px; min-width: 0; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; overflow-wrap: anywhere; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > * { flex: 0 0 auto; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.muted { color: var(--muted); font-size: .85rem; }
+.err { color: var(--bad); font-size: .85rem; margin-top: 4px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: .78rem; border: 1px solid var(--line); background: var(--card2); margin: 2px 4px 2px 0; }
+.pill.good { color: var(--good); border-color: var(--good); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }
+.pill.bad { color: var(--bad); border-color: var(--bad); }
+.bar { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 4px 0; }
+.bar > div { height: 100%; background: var(--accent); }
+.meter { margin-bottom: 12px; }
+.meter .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.tip { background: var(--card2); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; margin: 6px 0; font-size: .9rem; }
+.chat { max-height: 340px; overflow-y: auto; display: grid; gap: 8px; margin-bottom: 8px; }
+.bubble { padding: 8px 11px; border-radius: 12px; max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.user { background: var(--accent); color: #fff; justify-self: end; }
+.bubble.model { background: var(--card2); justify-self: start; }
+.preview { border: 1px dashed var(--accent); border-radius: 10px; padding: 10px; margin: 8px 0; }
+#settings { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100%); background: var(--card); border-left: 1px solid var(--line); padding: 16px; transform: translateX(105%); transition: transform .2s; z-index: 40; overflow-y: auto; }
+#settings.open { transform: none; }
+#toasts { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 60; width: min(92vw, 420px); }
+.toast { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.35); display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+.toast button { padding: 4px 10px; }
+</style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100 transition-colors duration-200 antialiased">
-  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- Top Header & Profile Strip -->
-    <header class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-4 sm:p-6 shadow-sm">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-              Body Recomposition
-            </span>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              31yo Male · 178 cm · 75 kg · Lift 3–4x/wk
-            </span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Personal Nutrition & Recomp Tracker
-          </h1>
-          <p class="text-sm text-slate-600 dark:text-slate-400">
-            Targets: <strong class="text-slate-800 dark:text-slate-200">2,100–2,300 kcal</strong> ·
-            <strong class="text-slate-800 dark:text-slate-200">130–150 g protein</strong> ·
-            <strong class="text-slate-800 dark:text-slate-200">55–75 g fat</strong> · Carbs fill the rest
-          </p>
-        </div>
-
-        <!-- Action Controls -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button
-            id="btn-reset-day"
-            type="button"
-            class="px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer"
-            title="Start a fresh day at normal targets (2,100-2,300 kcal, 130-150g protein)"
-          >
-            Reset to Normal Tomorrow
-          </button>
-          <button
-            id="btn-seed-today"
-            type="button"
-            class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
-          >
-            Load Sample Log
-          </button>
-          <button
-            id="btn-theme-toggle"
-            type="button"
-            class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
-            aria-label="Toggle light or dark theme"
-          >
-            <span id="theme-label">Light Mode</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Context Toggles Bar (Buffet / Workout / Rest Day) -->
-      <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-[#1f293d] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
-            Today's Context:
-          </span>
-
-          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 cursor-pointer select-none">
-            <input id="ctx-buffet" type="checkbox" class="rounded text-emerald-500 focus:ring-emerald-500" />
-            <span>Evening Buffet Planned</span>
-          </label>
-
-          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 cursor-pointer select-none">
-            <input id="ctx-workout" type="checkbox" class="rounded text-emerald-500 focus:ring-emerald-500" />
-            <span>Lifting Session Today</span>
-          </label>
-
-          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 cursor-pointer select-none">
-            <input id="ctx-consec-rest" type="checkbox" class="rounded text-emerald-500 focus:ring-emerald-500" />
-            <span>2+ Consecutive Rest Days</span>
-          </label>
-        </div>
-
-        <div id="status-toast" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 min-h-[1.25rem]"></div>
-      </div>
-    </header>
-
-    <!-- Live Daily Totals & Remaining Budget Cards -->
-    <section aria-label="Daily Totals and Remaining Budget" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-      <!-- Calories Card -->
-      <div class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Calories</span>
-            <span id="cal-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              In Progress
-            </span>
-          </div>
-          <div class="mt-2 flex items-baseline justify-between gap-2">
-            <div id="cal-total-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              0 kcal
-            </div>
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Target: 2,100–2,300
-            </div>
-          </div>
-          <div class="mt-3 w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div id="cal-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div id="cal-remaining-text" class="mt-3 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-          Remaining: 2,100–2,300 kcal
-        </div>
-      </div>
-
-      <!-- Protein Card -->
-      <div class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Protein</span>
-            <span id="pro-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400">
-              Muscle Target
-            </span>
-          </div>
-          <div class="mt-2 flex items-baseline justify-between gap-2">
-            <div id="pro-total-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              0 g
-            </div>
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Target: 130–150 g
-            </div>
-          </div>
-          <div class="mt-3 w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div id="pro-bar" class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div id="pro-remaining-text" class="mt-3 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-          Remaining: 130–150 g protein
-        </div>
-      </div>
-
-      <!-- Fat Card -->
-      <div class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fat</span>
-            <span id="fat-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-600 dark:text-violet-400">
-              Macro Range
-            </span>
-          </div>
-          <div class="mt-2 flex items-baseline justify-between gap-2">
-            <div id="fat-total-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              0 g
-            </div>
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Target: 55–75 g
-            </div>
-          </div>
-          <div class="mt-3 w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div id="fat-bar" class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div id="fat-remaining-text" class="mt-3 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-          Target window: 55–75 g fat (carbs fill rest)
-        </div>
-      </div>
-    </section>
-
-    <!-- Main 2-Column Workspace -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Left Column: Quick Meal Logger + Today's Logged Meals (7 cols) -->
-      <div class="lg:col-span-7 space-y-6">
-        <!-- Quick Meal Logger Card -->
-        <section class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 sm:p-6 shadow-sm space-y-5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Quick Meal Logger</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                Tap a Thai / convenience preset or enter a custom meal (supports calorie ranges like 50-130).
-              </p>
-            </div>
-          </div>
-
-          <!-- Thai & Convenience Presets -->
-          <div class="space-y-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Quick-Add Presets
-            </div>
-            <div id="preset-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- Populated via JS -->
-            </div>
-          </div>
-
-          <!-- Custom Meal Form -->
-          <form id="meal-form" class="pt-3 border-t border-slate-200 dark:border-[#1f293d] space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div class="sm:col-span-2">
-                <label for="meal-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Meal / Food Name *
-                </label>
-                <input
-                  id="meal-name"
-                  type="text"
-                  required
-                  placeholder="e.g., Grilled chicken thigh, Pineapple juice (1 glass), Ka-prao..."
-                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label for="meal-calories" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Calories (kcal or range) *
-                </label>
-                <input
-                  id="meal-calories"
-                  type="text"
-                  required
-                  placeholder="e.g., 410 or 50-130"
-                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label for="meal-slot" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Meal Slot
-                </label>
-                <select
-                  id="meal-slot"
-                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                >
-                  <option value="Morning">Morning</option>
-                  <option value="Lunch/Afternoon" selected>Lunch/Afternoon</option>
-                  <option value="Buffet/Dinner">Buffet/Dinner</option>
-                  <option value="Snack">Snack</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="meal-protein" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Protein (g or range) *
-                </label>
-                <input
-                  id="meal-protein"
-                  type="text"
-                  required
-                  placeholder="e.g., 49 or 0-1"
-                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label for="meal-fat" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Fat (g, optional)
-                </label>
-                <input
-                  id="meal-fat"
-                  type="text"
-                  placeholder="e.g., 12 or 8-15 (auto-estimated if blank)"
-                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-              <p id="form-error" class="text-xs font-medium text-rose-500 min-h-[1rem]"></p>
-              <button
-                type="submit"
-                class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer"
-              >
-                + Add Meal to Log
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <!-- Today's Logged Meals List -->
-        <section class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Today's Food Log</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                Midpoint values are used in running totals when a range is entered.
-              </p>
-            </div>
-            <button
-              id="btn-clear-meals"
-              type="button"
-              class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-            >
-              Clear Meals
-            </button>
-          </div>
-
-          <div id="meal-list" class="divide-y divide-slate-200 dark:divide-slate-800">
-            <!-- Populated via JS -->
-          </div>
-        </section>
-      </div>
-
-      <!-- Right Column: Smart Dietitian Engine + Weekly Weight Check-In (5 cols) -->
-      <div class="lg:col-span-5 space-y-6">
-        <!-- Smart Dietitian Suggestion Engine -->
-        <section class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Instant Rule Engine
-              </span>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Smart Dietitian Suggestions</h2>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              Concise Mode
-            </span>
-          </div>
-
-          <ul id="dietitian-suggestions" class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
-            <!-- Populated via JS -->
-          </ul>
-        </section>
-
-        <!-- Weekly Weight Check-In & Recomp Tracker -->
-        <section class="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1f293d] p-5 sm:p-6 shadow-sm space-y-5">
-          <div>
-            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              Morning Weigh-Ins
-            </span>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Weekly Check-In & Recomp Rule</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Rule: &gt;0.5 kg/wk loss → eat more · No change in 2–3 wks → -150 kcal.
-            </p>
-          </div>
-
-          <!-- Add Weigh-In Form -->
-          <form id="weight-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input
-              id="weight-date"
-              type="date"
-              required
-              class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-            <input
-              id="weight-kg"
-              type="number"
-              step="0.1"
-              min="40"
-              max="200"
-              required
-              placeholder="kg (e.g. 74.8)"
-              class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-            <button
-              type="submit"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer"
-            >
-              Log Weight
-            </button>
-          </form>
-
-          <!-- Weekly Average & Recommendation Box -->
-          <div id="weight-recommendation-box" class="rounded-xl p-4 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 space-y-2">
-            <!-- Populated via JS -->
-          </div>
-
-          <!-- Recent Weigh-Ins -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Recent Morning Weigh-Ins
-              </span>
-              <span id="weight-count" class="text-xs text-slate-500 dark:text-slate-400">0 entries</span>
-            </div>
-            <div id="weight-list" class="max-h-48 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800">
-              <!-- Populated via JS -->
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
+<body>
+<div id="header"></div>
+<main>
+  <div class="col">
+    <section id="totals"></section>
+    <section id="meals"></section>
+    <section id="context"></section>
   </div>
+  <div class="col">
+    <section id="sleep"></section>
+    <section id="weight"></section>
+    <section id="workout"></section>
+    <section id="coach"></section>
+  </div>
+</main>
+<aside id="settings" aria-label="Settings"></aside>
+<div id="toasts" aria-live="polite"></div>
 
-  <script>
-    (function () {
-      'use strict';
+<script>
+// <logic>
+const Logic = (() => {
+  const L = {};
+  // ---- ranges, totals ----
+  L.TARGETS = { kcal: { min: 2100, max: 2300 }, protein: { min: 130, max: 150 }, fat: { min: 55, max: 75 } };
 
-      const STORAGE_KEY = 'recomp_tracker_v1';
+  const NUM = '(\\d+(?:\\.\\d+)?)';
+  const RANGE_RE = new RegExp('^' + NUM + '(?:\\s*[-–—]\\s*' + NUM + ')?$');
+  L.parseRange = (text) => {
+    if (text === null || text === undefined) return null;
+    const m = RANGE_RE.exec(String(text).trim());
+    if (!m) return null;
+    const a = parseFloat(m[1]);
+    const b = m[2] === undefined ? a : parseFloat(m[2]);
+    return { lo: Math.min(a, b), hi: Math.max(a, b) };
+  };
+  const fmtNum = (n) => String(Math.round(n * 10) / 10);
+  L.formatRange = (r) => (r.lo === r.hi ? fmtNum(r.lo) : fmtNum(r.lo) + '–' + fmtNum(r.hi));
+  L.midpoint = (r) => (r.lo + r.hi) / 2;
+  L.sumRanges = (rs) => rs.reduce((acc, r) => ({ lo: acc.lo + r.lo, hi: acc.hi + r.hi }), { lo: 0, hi: 0 });
+  L.dayTotals = (meals) => ({
+    kcal: L.sumRanges(meals.map((m) => m.kcal)),
+    protein: L.sumRanges(meals.map((m) => m.protein)),
+    fat: L.sumRanges(meals.map((m) => m.fat || { lo: 0, hi: 0 })),
+  });
+  L.remaining = (t) => ({
+    kcal: L.TARGETS.kcal.max - L.midpoint(t.kcal),
+    protein: Math.max(0, L.TARGETS.protein.min - L.midpoint(t.protein)),
+    fat: L.TARGETS.fat.max - L.midpoint(t.fat),
+  });
+  L.statusPills = (t, mealCount) => {
+    if (!mealCount) return [];
+    const k = L.midpoint(t.kcal), p = L.midpoint(t.protein), f = L.midpoint(t.fat);
+    const T = L.TARGETS;
+    return [
+      { metric: 'kcal', label: k < T.kcal.min ? 'Below Target' : k <= T.kcal.max ? 'In Target Range' : 'Above Target' },
+      { metric: 'protein', label: p >= T.protein.min ? 'Protein Hit' : 'Below Target' },
+      { metric: 'fat', label: f < T.fat.min ? 'Below Target' : f <= T.fat.max ? 'On Target' : 'Above Target' },
+    ];
+  };
+  L.barPercent = (value, target) => (target > 0 ? Math.max(0, Math.min(100, (value / target) * 100)) : 0);
+  // ---- context keywords ----
+  const CONTEXT_RULES = [
+    { key: 'buffet', label: 'Buffet / Dinner Out', words: ['buffet', 'dinner out', 'eat out', 'restaurant', 'บุฟเฟ', 'ชาบู', 'หมูกระทะ', 'ปิ้งย่าง'] },
+    { key: 'workout', label: 'Workout / Lifting', words: ['workout', 'lift', 'gym', 'train', 'เวท', 'ออกกำลังกาย'] },
+    { key: 'rest', label: 'Rest Day', words: ['rest\\b', 'วันพัก'] },
+    { key: 'cokezero', label: 'Coke Zero', words: ['coke zero', 'โค้กซีโร่'] },
+    { key: 'fatigue', label: 'Fatigue / Poor Sleep', words: ['tired', 'fatigue', 'poor sleep', 'เหนื่อย', 'เพลีย', 'นอนน้อย'] },
+    { key: 'cardio', label: 'Cardio', words: ['cardio', 'run', 'jog', 'bike', 'swim', 'วิ่ง', 'คาร์ดิโอ', 'ปั่นจักรยาน', 'ว่ายน้ำ'] },
+  ];
+  const wordMatches = (text, w) => (/^[\x00-\x7f]+$/.test(w) ? new RegExp('\\b' + w, 'i').test(text) : text.includes(w));
+  const TIPS = {
+    buffet: 'Protein and veggies first, one plate at a time, pause 10 minutes before another round, and skip sugary drinks.',
+    workout: 'Place carbs around your lifting and hit 130–150 g protein.',
+    workoutBuffet: ' With a buffet: lift before eating or train fresh the next day.',
+    rest: 'Rest day: keep calories and protein on target to support recovery.',
+    cokezero: 'Coke Zero is about 0 kcal, fine in moderation.',
+    fatigue: 'Keep protein high, hydrate, and don\'t overreact to scale water shifts.',
+    cardio: 'Keep protein on target, hydrate, and don\'t eat back every burned calorie.',
+    protein: 'Quick protein ideas: 7-Eleven chicken breast + boiled eggs, or Greek yogurt + whey.',
+  };
+  L.detectContext = (text, opts) => {
+    const t = String(text || '');
+    const hit = {};
+    for (const r of CONTEXT_RULES) hit[r.key] = r.words.some((w) => wordMatches(t, w));
+    if (opts.liftDay) hit.workout = true;
+    const out = [];
+    for (const r of CONTEXT_RULES) {
+      if (!hit[r.key]) continue;
+      let tip = TIPS[r.key];
+      if (r.key === 'workout' && hit.buffet) tip += TIPS.workoutBuffet;
+      out.push({ key: r.key, label: r.label, tip });
+    }
+    if (opts.proteinRemaining > 30) out.push({ key: 'protein-ideas', label: 'Protein Ideas', tip: TIPS.protein });
+    return out;
+  };
+  // ---- dates ----
+  const pad2 = (n) => String(n).padStart(2, '0');
+  L.todayIso = (now = new Date()) => now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  L.addDays = (iso, n) => {
+    const d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  L.weekdayIndex = (iso) => (new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const datesAround = (iso, from, to) => {
+    const out = [];
+    for (let i = from; i <= to; i++) out.push(L.addDays(iso, i));
+    return out;
+  };
 
-      // Profile & Target Constants (31M, 178cm, 75kg, Lift 3-4x/wk)
-      const TARGETS = {
-        caloriesMin: 2100,
-        caloriesMax: 2300,
-        proteinMin: 130,
-        proteinMax: 150,
-        fatMin: 55,
-        fatMax: 75,
-      };
+  // ---- number parsing ----
+  const parseNum = (v) => {
+    if (v === null || v === undefined) return null;
+    const s = String(v).trim();
+    return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+  };
+  const isBlank = (v) => v === null || v === undefined || String(v).trim() === '';
 
-      // Practical Thai & Convenience Presets
-      const PRESETS = [
-        {
-          id: 'grilled-chicken-100g',
-          name: 'Grilled Chicken w/ Skin (~100g)',
-          slot: 'Morning',
-          calories: '220',
-          protein: '24',
-          fat: '13',
-          tag: 'Thai Street',
-        },
-        {
-          id: 'greek-yogurt-whey',
-          name: 'Greek Yogurt + Protein Shake',
-          slot: 'Lunch/Afternoon',
-          calories: '410',
-          protein: '49',
-          fat: '8',
-          tag: 'High Protein',
-        },
-        {
-          id: 'pineapple-juice',
-          name: 'Pineapple Juice (half–1 glass)',
-          slot: 'Lunch/Afternoon',
-          calories: '50-130',
-          protein: '0-1',
-          fat: '0',
-          tag: 'Range Est.',
-        },
-        {
-          id: 'kaprao-kai-dao',
-          name: 'Ka-Prao Gai + Fried Egg (Kai Dao)',
-          slot: 'Lunch/Afternoon',
-          calories: '580-680',
-          protein: '34-40',
-          fat: '24-32',
-          tag: 'Thai Staple',
-        },
-        {
-          id: 'seven-eleven-pack',
-          name: '7-Eleven 2 Boiled Eggs + High-Protein Milk',
-          slot: 'Snack',
-          calories: '310',
-          protein: '40',
-          fat: '11',
-          tag: '7-Eleven',
-        },
-        {
-          id: 'coke-zero',
-          name: 'Coke Zero (1 can)',
-          slot: 'Snack',
-          calories: '0',
-          protein: '0',
-          fat: '0',
-          tag: '0 kcal',
-        },
-      ];
-
-      // Default Initial State (matches user's ongoing day before evening buffet)
-      function getDefaultState() {
-        const todayStr = new Date().toISOString().slice(0, 10);
-        return {
-          theme: 'dark',
-          context: {
-            buffetPlanned: true,
-            workoutPlanned: false,
-            consecutiveRestDays: true,
-          },
-          meals: [
-            {
-              id: 'm-1',
-              name: 'Grilled chicken w/ skin (~100g) + small side (~90 kcal)',
-              slot: 'Morning',
-              calRaw: '310',
-              proRaw: '25',
-              fatRaw: '14',
-              calMid: 310,
-              proMid: 25,
-              fatMid: 14,
-              isRange: false,
-            },
-            {
-              id: 'm-2',
-              name: 'Greek yogurt (160 kcal, 16g P) + protein shake (250 kcal, 33g P)',
-              slot: 'Lunch/Afternoon',
-              calRaw: '410',
-              proRaw: '49',
-              fatRaw: '8',
-              calMid: 410,
-              proMid: 49,
-              fatMid: 8,
-              isRange: false,
-            },
-            {
-              id: 'm-3',
-              name: 'Pineapple juice (portion unclear — half to full glass)',
-              slot: 'Lunch/Afternoon',
-              calRaw: '50-130',
-              proRaw: '0-1',
-              fatRaw: '0',
-              calMid: 90,
-              proMid: 0.5,
-              fatMid: 0,
-              isRange: true,
-            },
-          ],
-          weights: [
-            { id: 'w-1', date: addDaysISO(todayStr, -6), kg: 75.4 },
-            { id: 'w-2', date: addDaysISO(todayStr, -4), kg: 75.2 },
-            { id: 'w-3', date: addDaysISO(todayStr, -2), kg: 75.1 },
-            { id: 'w-4', date: todayStr, kg: 75.0 },
-          ],
-        };
+  // ---- sleep ----
+  L.rhrBaseline = (days, iso) => {
+    const vals = datesAround(iso, -14, -1)
+      .map((d) => days[d] && days[d].sleep && days[d].sleep.rhr)
+      .filter((v) => typeof v === 'number');
+    return vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  };
+  L.sleepFlags = (sleep, baseline) => {
+    const flags = [];
+    if (!sleep) return flags;
+    if (sleep.hours < 6.5) flags.push('short');
+    if (typeof sleep.rhr === 'number' && typeof baseline === 'number' && sleep.rhr >= baseline + 4) flags.push('rhr-elevated');
+    return flags;
+  };
+  L.parseSleepInput = ({ hours, rhr, deepPct }) => {
+    const h = parseNum(hours);
+    if (h === null || h > 18) return { error: 'Sleep hours must be a number from 0 to 18.' };
+    let r = null, d = null;
+    if (!isBlank(rhr)) {
+      r = parseNum(rhr);
+      if (r === null || r < 30 || r > 220) return { error: 'RHR must be a number from 30 to 220 bpm.' };
+    }
+    if (!isBlank(deepPct)) {
+      d = parseNum(deepPct);
+      if (d === null || d > 100) return { error: 'Deep sleep % must be a number from 0 to 100.' };
+    }
+    return { value: { hours: h, rhr: r, deepPct: d } };
+  };
+  // ---- weight ----
+  L.parseWeight = (text) => {
+    const n = parseNum(text);
+    return n !== null && n >= 20 && n <= 300 ? n : null;
+  };
+  const windowAvg = (days, iso, from, to) => {
+    const vals = datesAround(iso, from, to)
+      .map((d) => days[d] && days[d].weightKg)
+      .filter((v) => typeof v === 'number');
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  };
+  L.weightStats = (days, iso) => {
+    const avg7 = windowAvg(days, iso, -6, 0);
+    const prev = windowAvg(days, iso, -13, -7);
+    const avg14 = windowAvg(days, iso, -20, -14);
+    const rate = avg7 !== null && prev !== null ? avg7 - prev : null;
+    const flat = avg7 !== null && avg14 !== null && Math.abs(avg7 - avg14) < 0.15;
+    const advice = rate !== null && rate < -0.5 ? 'add-calories' : flat ? 'trim-calories' : rate !== null ? 'steady' : 'keep-logging';
+    return { avg7, rate, flat, advice };
+  };
+  // ---- cardio and program ----
+  L.CARDIO_TYPES = ['run', 'bike', 'walk', 'swim', 'other'];
+  const ZONE_PCT = [[50, 60], [60, 70], [70, 80], [80, 90], [90, 100]];
+  L.defaultMaxHr = (age = 31) => 220 - age;
+  L.zoneRanges = (maxHr) => ZONE_PCT.map(([a, b]) => [Math.round((maxHr * a) / 100), Math.round((maxHr * b) / 100)]);
+  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+  L.sessionMinutes = (c) => sum(c.zones) + c.unzonedMin;
+  L.parseCardioInput = ({ type, zones, unzonedMin, kcal }) => {
+    if (!L.CARDIO_TYPES.includes(type)) return { error: 'Pick a cardio type.' };
+    const zs = [];
+    for (let i = 0; i < 5; i++) {
+      const raw = zones && zones[i];
+      const n = isBlank(raw) ? 0 : parseNum(raw);
+      if (n === null) return { error: 'Zone ' + (i + 1) + ' minutes must be a non-negative number.' };
+      zs.push(n);
+    }
+    const u = isBlank(unzonedMin) ? 0 : parseNum(unzonedMin);
+    if (u === null) return { error: 'Unzoned minutes must be a non-negative number.' };
+    const k = isBlank(kcal) ? null : parseNum(kcal);
+    if (!isBlank(kcal) && k === null) return { error: 'Calories burned must be a non-negative number.' };
+    if (sum(zs) + u === 0) return { error: 'Enter at least some minutes.' };
+    return { value: { type, zones: zs, unzonedMin: u, kcal: k } };
+  };
+  L.weeklyZoneStats = (days, iso) => {
+    const zones = [0, 0, 0, 0, 0];
+    let unzoned = 0;
+    for (const d of datesAround(iso, -6, 0)) {
+      for (const c of (days[d] && days[d].cardio) || []) {
+        c.zones.forEach((m, i) => { zones[i] += m; });
+        unzoned += c.unzonedMin || 0;
       }
+    }
+    const zoned = sum(zones);
+    const hard = zones[3] + zones[4];
+    return {
+      zones, unzoned,
+      easy: zones[0] + zones[1], moderate: zones[2], hard,
+      hardShare: zoned > 0 ? hard / zoned : null,
+      load: zones.reduce((a, m, i) => a + (i + 1) * m, 0),
+      total: zoned + unzoned,
+    };
+  };
+  L.emptyProgram = () => ({ week: Array.from({ length: 7 }, () => ({ label: '', items: [] })) });
+  L.plannedFor = (program, iso) => {
+    const slot = program && program.week && program.week[L.weekdayIndex(iso)];
+    return slot && (slot.label || slot.items.length) ? slot : null;
+  };
+  L.isLiftDay = (plan) => !!plan && plan.items.some((i) => i.kind === 'lift');
+  // ---- AI coach ----
+  const S = (description) => ({ type: 'STRING', description });
+  const N = (description) => ({ type: 'NUMBER', description });
+  L.COACH_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      reply: S('Your reply to the user, in the language they used (English or Thai).'),
+      meals: {
+        type: 'ARRAY',
+        description: 'Meals the user says they ate. Only include when the user reports food.',
+        items: { type: 'OBJECT', properties: { name: S('Meal name'), kcal: S('Calories, number or range like 650-750'), protein: S('Protein grams, number or range'), fat: S('Fat grams, number or range') }, required: ['name', 'kcal', 'protein'] },
+      },
+      sleep: { type: 'OBJECT', description: 'Last night sleep, only if the user reports it.', properties: { hours: N('Hours slept'), rhr: N('Resting heart rate bpm'), deepPct: N('Deep sleep percent') }, required: ['hours'] },
+      weightKg: N('Morning weight in kg, only if reported.'),
+      contextNote: S('Short note about the day (plans, workout, meals out), only if useful.'),
+      cardio: {
+        type: 'ARRAY',
+        description: 'Cardio sessions the user did, with minutes per heart-rate zone.',
+        items: { type: 'OBJECT', properties: { type: S('run, bike, walk, swim or other'), zones: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'Minutes in zones 1 to 5, exactly 5 numbers' }, unzonedMin: N('Minutes with unknown zone'), kcal: N('Estimated calories burned') }, required: ['type', 'zones'] },
+      },
+    },
+    required: ['reply'],
+  };
+  const COACH_SYSTEM = [
+    'You are a practical, friendly body-recomposition coach for a 31-year-old Thai man (178 cm, about 75 kg) who lifts 3-4 times a week and also does cardio.',
+    'Daily targets: 2,100-2,300 kcal, 130-150 g protein, 55-75 g fat (carbs fill the rest). Be non-restrictive and Thai-food-friendly; no guilt, no crash diets.',
+    'Reply in the language the user writes in (English or Thai). Keep replies short and specific.',
+    'You receive a JSON context with today\'s totals, weight trend, sleep, planned workout, cardio zone minutes and the weekly program. Use it, and do not recompute numbers that are already given.',
+    'When commenting on the program or cardio, consider balance, volume, recovery (sleep and resting heart rate), and the share of hard (zone 4-5) cardio near leg or heavy days.',
+    'If the user reports meals, sleep, weight, cardio or a day note, also return them in the structured fields; otherwise leave those fields out. Never invent data the user did not state.',
+  ].join('\n');
+  const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  L.buildCoachContext = (state, iso) => {
+    const day = state.days[iso] || { meals: [], context: '', sleep: null, weightKg: null, cardio: [] };
+    const totals = L.dayTotals(day.meals);
+    const w = L.weightStats(state.days, iso);
+    const baseline = L.rhrBaseline(state.days, iso);
+    return {
+      date: iso,
+      targets: L.TARGETS,
+      totals,
+      remaining: L.remaining(totals),
+      contextText: day.context || '',
+      weight: { today: day.weightKg === undefined ? null : day.weightKg, avg7: w.avg7, rate: w.rate, advice: w.advice },
+      sleep: { value: day.sleep || null, baseline, flags: L.sleepFlags(day.sleep, baseline) },
+      plannedSession: L.plannedFor(state.program, iso),
+      cardioToday: day.cardio || [],
+      weeklyCardio: L.weeklyZoneStats(state.days, iso),
+      program: state.program.week.map((s, i) => ({ day: DAY_NAMES[i], label: s.label, items: s.items })),
+    };
+  };
+  L.buildCoachRequest = (settings, context, history, userText) => {
+    const model = settings.model === 'custom' ? settings.customModel : settings.model;
+    const contents = history.slice(-10).map((m) => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] }));
+    contents.push({ role: 'user', parts: [{ text: 'Context (JSON):\n' + JSON.stringify(context) + '\n\nUser message:\n' + userText }] });
+    return {
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+      init: {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: COACH_SYSTEM }] },
+          contents,
+          generationConfig: { responseMimeType: 'application/json', responseSchema: L.COACH_SCHEMA },
+        }),
+      },
+    };
+  };
+  const emptyExtraction = () => ({ meals: [], sleep: null, weightKg: null, contextNote: null, cardio: [] });
+  const provided = (v) => v !== null && v !== undefined && v !== '';
+  L.parseCoachResponse = (apiJson) => {
+    const out = { reply: '', extraction: emptyExtraction(), dropped: [] };
+    const parts = apiJson && apiJson.candidates && apiJson.candidates[0] && apiJson.candidates[0].content && apiJson.candidates[0].content.parts;
+    const text = Array.isArray(parts) ? parts.map((p) => p.text || '').join('') : '';
+    if (!text.trim()) {
+      const block = apiJson && apiJson.promptFeedback && apiJson.promptFeedback.blockReason;
+      out.reply = block ? 'Gemini did not answer (blocked: ' + block + ').' : 'No answer came back from Gemini. Try again.';
+      return out;
+    }
+    const fenced = /^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/.exec(text);
+    let data;
+    try { data = JSON.parse(fenced ? fenced[1] : text); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      out.reply = text;
+      return out;
+    }
+    out.reply = typeof data.reply === 'string' && data.reply.trim() ? data.reply : '(The coach sent data without a message.)';
+    const ex = out.extraction;
+    for (const m of Array.isArray(data.meals) ? data.meals : []) {
+      const name = m && typeof m.name === 'string' ? m.name.trim() : '';
+      const kcal = L.parseRange(m && m.kcal);
+      const protein = L.parseRange(m && m.protein);
+      const fat = m && provided(m.fat) ? L.parseRange(m.fat) : null;
+      if (!name || !kcal || !protein || (provided(m.fat) && !fat)) out.dropped.push('meal "' + (name || '?') + '": missing name or invalid numbers');
+      else ex.meals.push({ name, kcal, protein, fat });
+    }
+    if (provided(data.sleep)) {
+      const r = L.parseSleepInput(data.sleep || {});
+      if (r.error) out.dropped.push('sleep: ' + r.error);
+      else ex.sleep = r.value;
+    }
+    if (provided(data.weightKg)) {
+      const w = L.parseWeight(data.weightKg);
+      if (w === null) out.dropped.push('weight: ' + data.weightKg + ' is not a valid kg value');
+      else ex.weightKg = w;
+    }
+    if (typeof data.contextNote === 'string' && data.contextNote.trim()) ex.contextNote = data.contextNote.trim();
+    for (const c of Array.isArray(data.cardio) ? data.cardio : []) {
+      const r = L.parseCardioInput({ type: c && c.type, zones: c && c.zones, unzonedMin: c && c.unzonedMin, kcal: c && c.kcal });
+      if (r.error) out.dropped.push('cardio: ' + r.error);
+      else ex.cardio.push(r.value);
+    }
+    return out;
+  };
+  L.mapApiError = (status, message) => {
+    const extra = message ? ' (' + message + ')' : '';
+    if (status === 400 || status === 403) return 'Gemini rejected the request: check your API key and model ID in Settings.' + extra;
+    if (status === 429) return 'Gemini quota or rate limit reached. Wait a bit and try again.' + extra;
+    if (status >= 500) return 'Gemini is having problems right now. Try again shortly.' + extra;
+    return 'Gemini request failed (status ' + status + ').' + extra;
+  };
+  L.applyExtraction = (day, ex, newId) => {
+    const out = { ...day, meals: day.meals.slice(), cardio: day.cardio.slice() };
+    for (const m of ex.meals) out.meals.push({ id: newId(), ...m });
+    for (const c of ex.cardio) out.cardio.push({ id: newId(), ...c });
+    if (ex.sleep) out.sleep = ex.sleep;
+    if (ex.weightKg !== null) out.weightKg = ex.weightKg;
+    if (ex.contextNote) out.context = day.context ? day.context + '\n' + ex.contextNote : ex.contextNote;
+    return out;
+  };
+  // ---- state, export, import ----
+  const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
+  const okRange = (r) => isObj(r) && isNum(r.lo) && isNum(r.hi) && r.lo >= 0 && r.lo <= r.hi;
+  const okItem = (it) => {
+    if (!isObj(it)) return false;
+    if (it.kind === 'lift') return typeof it.name === 'string' && isNum(it.sets) && (isNum(it.reps) || typeof it.reps === 'string');
+    if (it.kind === 'cardio') return L.CARDIO_TYPES.includes(it.type) && isNum(it.minutes) && isNum(it.zone) && it.zone >= 1 && it.zone <= 5;
+    return false;
+  };
+  const okProgram = (p) => isObj(p) && Array.isArray(p.week) && p.week.length === 7 &&
+    p.week.every((s) => isObj(s) && typeof s.label === 'string' && Array.isArray(s.items) && s.items.every(okItem));
+  const okChat = (m) => isObj(m) && (m.role === 'user' || m.role === 'model') && typeof m.text === 'string';
+  const dayError = (d) => {
+    if (!isObj(d)) return 'day is not an object';
+    if (!Array.isArray(d.meals) || !d.meals.every((m) => isObj(m) && typeof m.name === 'string' && okRange(m.kcal) && okRange(m.protein) && (m.fat === null || okRange(m.fat)))) return 'meals are invalid';
+    if (typeof d.context !== 'string') return 'context is invalid';
+    if (d.sleep !== null && !(isObj(d.sleep) && isNum(d.sleep.hours) && d.sleep.hours >= 0 && d.sleep.hours <= 18 && (d.sleep.rhr === null || isNum(d.sleep.rhr)) && (d.sleep.deepPct === null || isNum(d.sleep.deepPct)))) return 'sleep is invalid';
+    if (d.weightKg !== null && !isNum(d.weightKg)) return 'weight is invalid';
+    if (!Array.isArray(d.cardio) || !d.cardio.every((c) => isObj(c) && L.CARDIO_TYPES.includes(c.type) && Array.isArray(c.zones) && c.zones.length === 5 && c.zones.every((z) => isNum(z) && z >= 0) && isNum(c.unzonedMin) && c.unzonedMin >= 0 && (c.kcal === null || isNum(c.kcal)))) return 'cardio is invalid';
+    return null;
+  };
+  L.emptyDay = () => ({ meals: [], context: '', sleep: null, weightKg: null, cardio: [] });
+  L.defaultState = (iso) => ({
+    v: 1,
+    theme: 'dark',
+    settings: { geminiKey: '', model: 'gemini-3-flash-preview', customModel: '', autoApply: false, maxHr: 189 },
+    selectedDate: iso,
+    days: {},
+    program: L.emptyProgram(),
+    chat: [],
+  });
+  L.exportState = (state) => {
+    const { geminiKey, ...settings } = state.settings;
+    return JSON.stringify({ ...state, settings }, null, 2);
+  };
+  const withIds = (day, key) => {
+    let n = 0;
+    const fix = (list) => {
+      const seen = new Set();
+      return list.map((x) => {
+        let id = x.id;
+        if (typeof id !== 'string' || !id || seen.has(id)) {
+          do { id = 'imp-' + key + '-' + n++; } while (seen.has(id));
+        }
+        seen.add(id);
+        return x.id === id ? x : { ...x, id };
+      });
+    };
+    return { ...day, meals: fix(day.meals), cardio: fix(day.cardio) };
+  };
+  L.validateImport = (text, current) => {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return { error: 'That file is not valid JSON.' }; }
+    if (!isObj(data)) return { error: 'That file is not a Recomp Tracker backup.' };
+    if (data.v !== 1) return { error: 'Unsupported backup version.' };
+    if (!isObj(data.days)) return { error: 'Backup has no days data.' };
+    for (const [key, day] of Object.entries(data.days)) {
+      if (!ISO_RE.test(key)) return { error: 'Backup has a bad date key: ' + key };
+      const err = dayError(day);
+      if (err) return { error: 'Backup day ' + key + ': ' + err + '.' };
+    }
+    if (!okProgram(data.program)) return { error: 'Backup program is invalid.' };
+    const chat = data.chat === undefined ? [] : data.chat;
+    if (!Array.isArray(chat) || !chat.every(okChat)) return { error: 'Backup chat is invalid.' };
+    const days = {};
+    for (const [key, day] of Object.entries(data.days)) days[key] = withIds(day, key);
+    return { state: { ...current, days, program: data.program, chat } };
+  };
+  L.normalizeState = (raw, iso) => {
+    const d = L.defaultState(iso);
+    if (!isObj(raw) || raw.v !== 1 || !isObj(raw.days)) return d;
+    const days = {};
+    for (const [key, day] of Object.entries(raw.days)) {
+      if (ISO_RE.test(key) && dayError(day) === null) days[key] = withIds(day, key);
+    }
+    return {
+      ...d,
+      theme: raw.theme === 'light' ? 'light' : 'dark',
+      settings: { ...d.settings, ...(isObj(raw.settings) ? raw.settings : {}) },
+      selectedDate: typeof raw.selectedDate === 'string' && ISO_RE.test(raw.selectedDate) ? raw.selectedDate : iso,
+      days,
+      program: okProgram(raw.program) ? raw.program : d.program,
+      chat: Array.isArray(raw.chat) ? raw.chat.filter(okChat) : [],
+    };
+  };
+  // -- logic:end --
+  return L;
+})();
+// </logic>
 
-      function addDaysISO(isoDate, deltaDays) {
-        const parts = isoDate.split('-').map(Number);
-        const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays));
-        return d.toISOString().slice(0, 10);
+// <store>
+const Store = (() => {
+  const KEY = 'recompTracker.v1';
+  let memory = null;
+  let fallback = false;
+  const backend = () => {
+    try {
+      const s = window.localStorage;
+      s.getItem(KEY);
+      return s;
+    } catch (e) {
+      return null;
+    }
+  };
+  const api = {
+    get usingFallback() { return fallback; },
+    load() {
+      const today = Logic.todayIso();
+      const s = backend();
+      if (!s) { fallback = true; return (memory = Logic.defaultState(today)); }
+      let raw = null;
+      try { raw = JSON.parse(s.getItem(KEY)); } catch (e) { raw = null; }
+      return Logic.normalizeState(raw, today);
+    },
+    save(state) {
+      if (state.chat.length > 50) state.chat = state.chat.slice(-50);
+      const s = fallback ? null : backend();
+      if (s) {
+        try { s.setItem(KEY, JSON.stringify(state)); return; } catch (e) { /* quota or blocked: fall through */ }
       }
-
-      // Parse numbers or "min-max" ranges cleanly
-      function parseValueOrRange(rawStr, fallbackMid = 0) {
-        if (rawStr === undefined || rawStr === null) {
-          return { valid: true, min: fallbackMid, max: fallbackMid, mid: fallbackMid, isRange: false };
-        }
-        const cleaned = String(rawStr).trim().replace(/,/g, '');
-        if (!cleaned) {
-          return { valid: true, min: fallbackMid, max: fallbackMid, mid: fallbackMid, isRange: false };
-        }
-
-        // Match range like "50-130" or "50 – 130"
-        const rangeMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s*[-–~to]+\s*(\d+(?:\.\d+)?)$/i);
-        if (rangeMatch) {
-          const a = parseFloat(rangeMatch[1]);
-          const b = parseFloat(rangeMatch[2]);
-          if (Number.isNaN(a) || Number.isNaN(b) || a < 0 || b < 0) {
-            return { valid: false };
-          }
-          const min = Math.min(a, b);
-          const max = Math.max(a, b);
-          return { valid: true, min, max, mid: (min + max) / 2, isRange: min !== max };
-        }
-
-        // Match single number
-        const singleMatch = cleaned.match(/^(\d+(?:\.\d+)?)$/);
-        if (singleMatch) {
-          const val = parseFloat(singleMatch[1]);
-          if (Number.isNaN(val) || val < 0) {
-            return { valid: false };
-          }
-          return { valid: true, min: val, max: val, mid: val, isRange: false };
-        }
-
-        return { valid: false };
-      }
-
-      function formatNum(val, decimals = 0) {
-        if (Math.abs(val - Math.round(val)) < 0.05 && decimals === 0) {
-          return Math.round(val).toLocaleString();
-        }
-        return Number(val).toFixed(decimals);
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('status-toast');
-        if (!el) return;
-        el.textContent = msg;
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          el.textContent = '';
-        }, 3200);
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return getDefaultState();
-          const parsed = JSON.parse(raw);
-          const base = getDefaultState();
-          return {
-            theme: parsed.theme === 'light' ? 'light' : 'dark',
-            context: {
-              buffetPlanned: Boolean(parsed.context?.buffetPlanned),
-              workoutPlanned: Boolean(parsed.context?.workoutPlanned),
-              consecutiveRestDays: Boolean(parsed.context?.consecutiveRestDays),
-            },
-            meals: Array.isArray(parsed.meals) ? parsed.meals : base.meals,
-            weights: Array.isArray(parsed.weights) ? parsed.weights : base.weights,
-          };
-        } catch (err) {
-          return getDefaultState();
-        }
-      }
-
-      let state = loadState();
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          showToast('Could not save to browser storage.');
-        }
-      }
-
-      function applyTheme() {
-        const root = document.documentElement;
-        const label = document.getElementById('theme-label');
-        if (state.theme === 'dark') {
-          root.classList.add('dark');
-          if (label) label.textContent = 'Light Mode';
-        } else {
-          root.classList.remove('dark');
-          if (label) label.textContent = 'Dark Mode';
-        }
-      }
-
-      function computeTotals() {
-        let calTotal = 0;
-        let proTotal = 0;
-        let fatTotal = 0;
-        let hasRange = false;
-
-        for (const m of state.meals) {
-          calTotal += Number(m.calMid) || 0;
-          proTotal += Number(m.proMid) || 0;
-          fatTotal += Number(m.fatMid) || 0;
-          if (m.isRange) hasRange = true;
-        }
-
-        return { calTotal, proTotal, fatTotal, hasRange };
-      }
-
-      function renderTotals() {
-        const { calTotal, proTotal, fatTotal, hasRange } = computeTotals();
-        const approxPrefix = hasRange ? '~' : '';
-
-        // Calories
-        const calRemLow = Math.round(TARGETS.caloriesMin - calTotal);
-        const calRemHigh = Math.round(TARGETS.caloriesMax - calTotal);
-        const calPct = Math.min(100, Math.max(0, (calTotal / TARGETS.caloriesMax) * 100));
-
-        document.getElementById('cal-total-display').textContent = `${approxPrefix}${formatNum(calTotal)} kcal`;
-        const calBar = document.getElementById('cal-bar');
-        calBar.style.width = `${calPct}%`;
-
-        const calBadge = document.getElementById('cal-badge');
-        const calRemEl = document.getElementById('cal-remaining-text');
-
-        if (calTotal > TARGETS.caloriesMax) {
-          calBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
-          calBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400';
-          calBadge.textContent = 'Above Range';
-          calRemEl.textContent = `Over max by ${formatNum(calTotal - TARGETS.caloriesMax)} kcal — reset to normal tomorrow.`;
-        } else if (calTotal >= TARGETS.caloriesMin) {
-          calBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
-          calBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-          calBadge.textContent = 'In Target';
-          calRemEl.textContent = `In target window · ${Math.max(0, calRemHigh)} kcal left to top of range.`;
-        } else {
-          calBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
-          calBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400';
-          calBadge.textContent = 'Budget Left';
-          calRemEl.textContent = `Remaining: ${approxPrefix}${formatNum(calRemLow)}–${formatNum(calRemHigh)} kcal`;
-        }
-
-        // Protein
-        const proRemLow = Math.max(0, TARGETS.proteinMin - proTotal);
-        const proRemHigh = Math.max(0, TARGETS.proteinMax - proTotal);
-        const proPct = Math.min(100, Math.max(0, (proTotal / TARGETS.proteinMin) * 100));
-
-        document.getElementById('pro-total-display').textContent = `${approxPrefix}${formatNum(proTotal, 1)} g`;
-        const proBar = document.getElementById('pro-bar');
-        proBar.style.width = `${proPct}%`;
-
-        const proBadge = document.getElementById('pro-badge');
-        const proRemEl = document.getElementById('pro-remaining-text');
-
-        if (proTotal >= TARGETS.proteinMin) {
-          proBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
-          proBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-          proBadge.textContent = 'Protein Hit';
-          proRemEl.textContent = `Minimum hit (${formatNum(proTotal, 1)} / ${TARGETS.proteinMin}–${TARGETS.proteinMax} g).`;
-        } else {
-          proBar.className = 'h-full rounded-full bg-sky-500 transition-all duration-300';
-          proBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400';
-          proBadge.textContent = 'Building';
-          proRemEl.textContent = `Remaining: ${approxPrefix}${formatNum(proRemLow, 0)}–${formatNum(proRemHigh, 0)} g protein`;
-        }
-
-        // Fat
-        const fatPct = Math.min(100, Math.max(0, (fatTotal / TARGETS.fatMax) * 100));
-        document.getElementById('fat-total-display').textContent = `${approxPrefix}${formatNum(fatTotal, 1)} g`;
-        const fatBar = document.getElementById('fat-bar');
-        fatBar.style.width = `${fatPct}%`;
-
-        const fatBadge = document.getElementById('fat-badge');
-        const fatRemEl = document.getElementById('fat-remaining-text');
-
-        if (fatTotal > TARGETS.fatMax) {
-          fatBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
-          fatBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400';
-          fatBadge.textContent = 'High Fat';
-          fatRemEl.textContent = `Above 75 g fat target — keep remaining food lean.`;
-        } else if (fatTotal >= TARGETS.fatMin) {
-          fatBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
-          fatBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-          fatBadge.textContent = 'In Range';
-          fatRemEl.textContent = `In 55–75 g fat range · carbs fill remaining calories.`;
-        } else {
-          fatBar.className = 'h-full rounded-full bg-violet-500 transition-all duration-300';
-          fatBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-600 dark:text-violet-400';
-          fatBadge.textContent = 'Macro Range';
-          fatRemEl.textContent = `Target: 55–75 g fat (${formatNum(Math.max(0, TARGETS.fatMax - fatTotal), 0)} g to upper bound).`;
-        }
-      }
-
-      function renderPresets() {
-        const container = document.getElementById('preset-buttons');
-        container.innerHTML = '';
-
-        for (const p of PRESETS) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className =
-            'text-left p-3 rounded-xl bg-slate-50 hover:bg-emerald-500/10 dark:bg-slate-900/70 dark:hover:bg-emerald-500/15 border border-slate-200 dark:border-slate-700/80 hover:border-emerald-500/50 transition cursor-pointer flex flex-col justify-between gap-1';
-          btn.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
-              <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">${escapeHTML(p.name)}</span>
-              <span class="shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHTML(p.tag)}</span>
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">
-              ${escapeHTML(p.calories)} kcal · ${escapeHTML(p.protein)}g P · ${escapeHTML(p.slot)}
-            </div>
-          `;
-          btn.addEventListener('click', () => {
-            addMealFromInputs({
-              name: p.name,
-              slot: p.slot,
-              calRaw: p.calories,
-              proRaw: p.protein,
-              fatRaw: p.fat,
-            });
-          });
-          container.appendChild(btn);
-        }
-      }
-
-      function addMealFromInputs({ name, slot, calRaw, proRaw, fatRaw }) {
-        const errEl = document.getElementById('form-error');
-        const trimmedName = (name || '').trim();
-        if (!trimmedName) {
-          errEl.textContent = 'Please enter a meal or food name.';
-          return;
-        }
-
-        const calParsed = parseValueOrRange(calRaw, NaN);
-        if (!calParsed.valid || Number.isNaN(calParsed.mid)) {
-          errEl.textContent = 'Enter valid calories (e.g., 350 or 50-130).';
-          return;
-        }
-
-        const proParsed = parseValueOrRange(proRaw, NaN);
-        if (!proParsed.valid || Number.isNaN(proParsed.mid)) {
-          errEl.textContent = 'Enter valid protein in grams (e.g., 35 or 0-1).';
-          return;
-        }
-
-        // Auto-estimate fat roughly if blank: ~20% of mid-calories / 9, capped sensibly
-        const fallbackFat = Math.max(0, Math.round(((calParsed.mid * 0.2) / 9) * 10) / 10);
-        const fatParsed =
-          String(fatRaw || '').trim() === ''
-            ? { valid: true, min: fallbackFat, max: fallbackFat, mid: fallbackFat, isRange: false }
-            : parseValueOrRange(fatRaw, fallbackFat);
-
-        if (!fatParsed.valid) {
-          errEl.textContent = 'Enter a valid fat value or leave blank.';
-          return;
-        }
-
-        errEl.textContent = '';
-
-        const newMeal = {
-          id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          name: trimmedName,
-          slot: slot || 'Lunch/Afternoon',
-          calRaw: String(calRaw).trim(),
-          proRaw: String(proRaw).trim(),
-          fatRaw: String(fatRaw || '').trim() || `~${formatNum(fallbackFat, 0)}`,
-          calMid: calParsed.mid,
-          proMid: proParsed.mid,
-          fatMid: fatParsed.mid,
-          isRange: Boolean(calParsed.isRange || proParsed.isRange || fatParsed.isRange),
-        };
-
-        state.meals.push(newMeal);
-        saveState();
-        renderAll();
-        showToast(`Added: ${trimmedName}`);
-      }
-
-      function renderMeals() {
-        const listEl = document.getElementById('meal-list');
-        listEl.innerHTML = '';
-
-        if (!state.meals.length) {
-          listEl.innerHTML = `
-            <div class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              No meals logged yet today. Use a quick preset or add a meal above.
-            </div>
-          `;
-          return;
-        }
-
-        for (const meal of state.meals) {
-          const row = document.createElement('div');
-          row.className = 'py-3 flex items-start sm:items-center justify-between gap-3';
-          row.innerHTML = `
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                  ${escapeHTML(meal.slot)}
-                </span>
-                ${
-                  meal.isRange
-                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Range Est.</span>`
-                    : ''
-                }
-              </div>
-              <div class="text-sm font-semibold text-slate-900 dark:text-white break-words">
-                ${escapeHTML(meal.name)}
-              </div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">
-                ${escapeHTML(meal.calRaw)} kcal · ${escapeHTML(meal.proRaw)} g protein · ${escapeHTML(meal.fatRaw)} g fat
-              </div>
-            </div>
-            <button
-              type="button"
-              data-meal-id="${escapeHTML(meal.id)}"
-              class="btn-delete-meal shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-500/10 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
-              aria-label="Remove meal"
-            >
-              Remove
-            </button>
-          `;
-          listEl.appendChild(row);
-        }
-
-        listEl.querySelectorAll('.btn-delete-meal').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-meal-id');
-            state.meals = state.meals.filter((m) => m.id !== id);
-            saveState();
-            renderAll();
-            showToast('Removed meal entry.');
-          });
-        });
-      }
-
-      // Compute Weekly Weight Average & Recomp Adjustment Rule
-      function evaluateWeightTrend() {
-        const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-        if (!sorted.length) {
-          return {
-            hasData: false,
-            latestAvg: null,
-            prevAvg: null,
-            deltaKg: null,
-            action: 'Stay Same',
-            badgeClass: 'bg-slate-500/15 text-slate-600 dark:text-slate-300',
-            reason: 'Log morning weigh-ins to track your weekly average.',
-          };
-        }
-
-        // Latest window: up to last 7 weigh-ins
-        const recentWindow = sorted.slice(-7);
-        const latestAvg = recentWindow.reduce((acc, item) => acc + item.kg, 0) / recentWindow.length;
-
-        // Previous window if >= 4 entries exist
-        let prevAvg = null;
-        let deltaKg = null;
-        if (sorted.length >= 4) {
-          const splitIdx = Math.max(1, sorted.length - 7);
-          const earlierSlice = sorted.slice(0, splitIdx).slice(-7);
-          if (earlierSlice.length > 0) {
-            prevAvg = earlierSlice.reduce((acc, item) => acc + item.kg, 0) / earlierSlice.length;
-            deltaKg = latestAvg - prevAvg;
-          }
-        }
-
-        // Rule: >0.5 kg/wk loss -> eat more; no change in 2-3 wks -> -150 kcal
-        let action = 'Stay Same';
-        let badgeClass = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-        let reason = 'Weight trend is steady for body recomposition—keep current calorie & protein targets.';
-
-        if (deltaKg !== null) {
-          if (deltaKg <= -0.5) {
-            action = 'Eat More';
-            badgeClass = 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
-            reason = `Losing ${Math.abs(deltaKg).toFixed(2)} kg across recent check-ins (>0.5 kg/wk). Add ~150–200 kcal to protect muscle.`;
-          } else if (Math.abs(deltaKg) < 0.15 && sorted.length >= 6) {
-            action = 'Eat Less (-150 kcal)';
-            badgeClass = 'bg-sky-500/15 text-sky-600 dark:text-sky-400';
-            reason = `Minimal change (${deltaKg >= 0 ? '+' : ''}${deltaKg.toFixed(2)} kg) across multi-week weigh-ins. Trim ~150 kcal/day while keeping protein at 130–150 g.`;
-          }
-        }
-
-        return {
-          hasData: true,
-          latestAvg,
-          prevAvg,
-          deltaKg,
-          action,
-          badgeClass,
-          reason,
-          sortedDesc: [...sorted].reverse(),
-        };
-      }
-
-      function renderWeightSection() {
-        const box = document.getElementById('weight-recommendation-box');
-        const listEl = document.getElementById('weight-list');
-        const countEl = document.getElementById('weight-count');
-        const trend = evaluateWeightTrend();
-
-        countEl.textContent = `${state.weights.length} ${state.weights.length === 1 ? 'entry' : 'entries'}`;
-
-        if (!trend.hasData) {
-          box.innerHTML = `
-            <div class="text-sm font-bold text-slate-900 dark:text-white">No weigh-ins logged yet</div>
-            <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML(trend.reason)}</p>
-          `;
-          listEl.innerHTML = `<div class="py-4 text-xs text-slate-500 dark:text-slate-400">Add your morning weight above.</div>`;
-          return;
-        }
-
-        const deltaText =
-          trend.deltaKg === null
-            ? 'Need more check-ins to compare trend'
-            : `${trend.deltaKg >= 0 ? '+' : ''}${trend.deltaKg.toFixed(2)} kg vs prior window`;
-
-        box.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Weekly Avg Weight</div>
-              <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${trend.latestAvg.toFixed(2)} kg</div>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold ${trend.badgeClass}">
-              ${escapeHTML(trend.action)}
-            </span>
-          </div>
-          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHTML(deltaText)}</div>
-          <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHTML(trend.reason)}</p>
-        `;
-
-        listEl.innerHTML = '';
-        for (const w of trend.sortedDesc) {
-          const row = document.createElement('div');
-          row.className = 'py-2 flex items-center justify-between text-xs sm:text-sm';
-          row.innerHTML = `
-            <span class="text-slate-600 dark:text-slate-300 font-medium">${escapeHTML(w.date)}</span>
-            <div class="flex items-center gap-3">
-              <span class="font-bold text-slate-900 dark:text-white">${Number(w.kg).toFixed(1)} kg</span>
-              <button
-                type="button"
-                data-w-id="${escapeHTML(w.id)}"
-                class="btn-delete-weight text-xs text-slate-400 hover:text-rose-500 cursor-pointer"
-                aria-label="Delete weigh-in"
-              >
-                ✕
-              </button>
-            </div>
-          `;
-          listEl.appendChild(row);
-        }
-
-        listEl.querySelectorAll('.btn-delete-weight').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-w-id');
-            state.weights = state.weights.filter((item) => item.id !== id);
-            saveState();
-            renderWeightSection();
-            renderDietitianSuggestions();
-          });
-        });
-      }
-
-      // Rule-Based Smart Dietitian Suggestion Engine (Concise Bullet Points)
-      function renderDietitianSuggestions() {
-        const ul = document.getElementById('dietitian-suggestions');
-        const { calTotal, proTotal, fatTotal, hasRange } = computeTotals();
-        const trend = evaluateWeightTrend();
-        const bullets = [];
-
-        const calRemLow = Math.round(TARGETS.caloriesMin - calTotal);
-        const calRemHigh = Math.round(TARGETS.caloriesMax - calTotal);
-        const proRemLow = Math.max(0, Math.round(TARGETS.proteinMin - proTotal));
-        const proRemHigh = Math.max(0, Math.round(TARGETS.proteinMax - proTotal));
-        const prefix = hasRange ? '~' : '';
-
-        // 1. Running budget & remaining target
-        if (calTotal > TARGETS.caloriesMax) {
-          bullets.push(
-            `<strong>Over calorie ceiling (${prefix}${formatNum(calTotal)} vs 2,100–2,300 kcal):</strong> Don't crash-diet or over-exercise to punish it—just return to normal targets tomorrow.`
-          );
-        } else {
-          bullets.push(
-            `<strong>Remaining today:</strong> ${prefix}${formatNum(calRemLow)}–${formatNum(calRemHigh)} kcal and ${prefix}${proRemLow}–${proRemHigh} g protein (fat at ${prefix}${formatNum(fatTotal, 0)} g vs 55–75 g target).`
-          );
-        }
-
-        // 2. Portion / range clarity check
-        const rangeMeals = state.meals.filter((m) => m.isRange);
-        if (rangeMeals.length > 0) {
-          bullets.push(
-            `<strong>Unclear portion estimate (${rangeMeals.map((m) => m.name.split('(')[0].trim()).join(', ')}):</strong> Using midpoint estimates—tighten portion accuracy if you stall over 2–3 weeks.`
-          );
-        }
-
-        // 3. Buffet & meal-timing rule
-        if (state.context.buffetPlanned) {
-          bullets.push(
-            `<strong>Buffet plan:</strong> Eat lean meats, seafood, sashimi, or grilled items + veggies first; add rice/noodles last; take one plate at a time, wait 10 minutes before round two, skip sugary drinks/desserts, and use Coke Zero (0 kcal, 1–2 cans/day max).`
-          );
-        } else if (proRemLow > 25) {
-          bullets.push(
-            `<strong>Next meal focus:</strong> Prioritize ~${Math.min(45, proRemHigh)} g protein via chicken breast/grilled chicken, eggs, Greek yogurt, tofu, or whey + a modest carb/fat portion.`
-          );
-        }
-
-        // 4. Workout & consecutive rest-day guidance
-        if (state.context.buffetPlanned && state.context.workoutPlanned) {
-          bullets.push(
-            `<strong>Training vs. buffet:</strong> Avoid lifting right after a heavy buffet (or even 1–2 hours after if full/sluggish); lift before eating or train fresh tomorrow.`
-          );
-        } else if (state.context.workoutPlanned) {
-          bullets.push(
-            `<strong>Training day fuel:</strong> Keep carbs around your lifting session for performance and recovery, hitting 130–150 g protein across the day.`
-          );
-        } else if (state.context.consecutiveRestDays) {
-          bullets.push(
-            `<strong>2+ consecutive rest days:</strong> Fine for recovery and recomp—stay on your normal calorie/protein targets rather than slashing calories on rest days.`
-          );
-        }
-
-        // 5. Weekly weigh-in rule integration
-        if (trend.hasData) {
-          bullets.push(
-            `<strong>Weekly weight check (${trend.latestAvg.toFixed(2)} kg avg → ${trend.action}):</strong> ${trend.reason}`
-          );
-        }
-
-        ul.innerHTML = bullets
-          .map(
-            (b) => `
-            <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <span class="leading-relaxed">${b}</span>
-            </li>
-          `
-          )
-          .join('');
-      }
-
-      function escapeHTML(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function syncContextCheckboxes() {
-        document.getElementById('ctx-buffet').checked = state.context.buffetPlanned;
-        document.getElementById('ctx-workout').checked = state.context.workoutPlanned;
-        document.getElementById('ctx-consec-rest').checked = state.context.consecutiveRestDays;
-      }
-
-      function renderAll() {
-        applyTheme();
-        syncContextCheckboxes();
-        renderTotals();
-        renderMeals();
-        renderWeightSection();
-        renderDietitianSuggestions();
-      }
-
-      function bindEvents() {
-        // Theme toggle
-        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
-          state.theme = state.theme === 'dark' ? 'light' : 'dark';
-          saveState();
-          applyTheme();
-        });
-
-        // Reset to Normal Tomorrow (clears today's meals, keeps weights & context)
-        document.getElementById('btn-reset-day').addEventListener('click', () => {
-          state.meals = [];
-          saveState();
-          renderAll();
-          showToast('Reset to normal targets (2,100–2,300 kcal, 130–150g P) for a fresh day.');
-        });
-
-        // Load Sample Log (restores default today log)
-        document.getElementById('btn-seed-today').addEventListener('click', () => {
-          const sample = getDefaultState();
-          state.meals = sample.meals;
-          state.context = sample.context;
-          saveState();
-          renderAll();
-          showToast('Loaded sample Thai recomp day log.');
-        });
-
-        // Clear all meals
-        document.getElementById('btn-clear-meals').addEventListener('click', () => {
-          state.meals = [];
-          saveState();
-          renderAll();
-          showToast('Cleared today’s food log.');
-        });
-
-        // Context toggles
-        document.getElementById('ctx-buffet').addEventListener('change', (e) => {
-          state.context.buffetPlanned = e.target.checked;
-          saveState();
-          renderDietitianSuggestions();
-        });
-
-        document.getElementById('ctx-workout').addEventListener('change', (e) => {
-          state.context.workoutPlanned = e.target.checked;
-          saveState();
-          renderDietitianSuggestions();
-        });
-
-        document.getElementById('ctx-consec-rest').addEventListener('change', (e) => {
-          state.context.consecutiveRestDays = e.target.checked;
-          saveState();
-          renderDietitianSuggestions();
-        });
-
-        // Custom Meal Form
-        document.getElementById('meal-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nameEl = document.getElementById('meal-name');
-          const calEl = document.getElementById('meal-calories');
-          const slotEl = document.getElementById('meal-slot');
-          const proEl = document.getElementById('meal-protein');
-          const fatEl = document.getElementById('meal-fat');
-
-          addMealFromInputs({
-            name: nameEl.value,
-            slot: slotEl.value,
-            calRaw: calEl.value,
-            proRaw: proEl.value,
-            fatRaw: fatEl.value,
-          });
-
-          if (!document.getElementById('form-error').textContent) {
-            nameEl.value = '';
-            calEl.value = '';
-            proEl.value = '';
-            fatEl.value = '';
-            nameEl.focus();
-          }
-        });
-
-        // Weight Check-In Form
-        const weightDateInput = document.getElementById('weight-date');
-        weightDateInput.value = new Date().toISOString().slice(0, 10);
-
-        document.getElementById('weight-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const dateVal = weightDateInput.value;
-          const kgVal = parseFloat(document.getElementById('weight-kg').value);
-          if (!dateVal || Number.isNaN(kgVal) || kgVal < 35 || kgVal > 250) {
-            showToast('Enter a valid date and morning weight in kg.');
-            return;
-          }
-
-          // Replace existing entry for same date if present
-          const existingIdx = state.weights.findIndex((w) => w.date === dateVal);
-          const entry = {
-            id: existingIdx >= 0 ? state.weights[existingIdx].id : 'w-' + Date.now(),
-            date: dateVal,
-            kg: Math.round(kgVal * 10) / 10,
-          };
-
-          if (existingIdx >= 0) {
-            state.weights[existingIdx] = entry;
-          } else {
-            state.weights.push(entry);
-          }
-
-          saveState();
-          document.getElementById('weight-kg').value = '';
-          renderWeightSection();
-          renderDietitianSuggestions();
-          showToast(`Logged ${entry.kg.toFixed(1)} kg for ${entry.date}.`);
-        });
-      }
-
-      // Initialize App
-      renderPresets();
-      bindEvents();
-      renderAll();
-    })();
-  </script>
+      fallback = true;
+      memory = state;
+    },
+  };
+  return api;
+})();
+// </store>
+
+// <ui>
+let state = Store.load();
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  let value;
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'value') value = v;
+    else if (k === 'checked') n.checked = !!v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of children.flat(Infinity)) {
+    if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+  }
+  if (value !== undefined) n.value = value;
+  return n;
+}
+
+function fill(node, ...children) {
+  node.replaceChildren(...children.flat(Infinity)
+    .filter((c) => c !== null && c !== undefined && c !== false)
+    .map((c) => (c.nodeType ? c : String(c))));
+}
+
+let fallbackNotified = false;
+let nextId = 0;
+const App = {
+  newId: () => Date.now().toString(36) + '-' + (nextId++).toString(36),
+  viewDay: () => state.days[state.selectedDate] || Logic.emptyDay(),
+  currentDay() {
+    if (!state.days[state.selectedDate]) state.days[state.selectedDate] = Logic.emptyDay();
+    return state.days[state.selectedDate];
+  },
+  save() {
+    Store.save(state);
+    if (Store.usingFallback && !fallbackNotified) {
+      fallbackNotified = true;
+      App.toast('Browser storage is blocked, so your data will not persist after you close this tab.');
+    }
+  },
+  update(fn) { fn(state); App.save(); renderAll(); },
+  toast(message, opts = {}) {
+    let timer;
+    const t = el('div', { class: 'toast', role: 'status' }, el('span', {}, message));
+    const close = () => { clearTimeout(timer); t.remove(); };
+    if (opts.action) t.append(el('button', { onclick: () => { close(); opts.action.onClick(); } }, opts.action.label));
+    $('toasts').append(t);
+    timer = setTimeout(close, opts.action ? 8000 : 4000);
+  },
+};
+
+function setDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || Number.isNaN(Date.parse(iso))) return;
+  App.update((s) => { s.selectedDate = iso; });
+}
+
+function downloadBackup() {
+  const blob = new Blob([Logic.exportState(state)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: 'recomp-backup-' + Logic.todayIso() + '.json' });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importBackup(file) {
+  if (!file) return;
+  const r = Logic.validateImport(await file.text(), state);
+  if (r.error) { App.toast('Import failed: ' + r.error); return; }
+  const previous = structuredClone(state);
+  state = r.state;
+  App.save();
+  renderAll();
+  App.toast('Backup imported.', {
+    action: { label: 'Undo', onClick: () => { state = previous; App.save(); renderAll(); } },
+  });
+}
+
+function renderHeader() {
+  const fileInput = el('input', { type: 'file', accept: 'application/json,.json', hidden: true, id: 'importFile', onchange: (e) => { importBackup(e.target.files[0]); e.target.value = ''; } });
+  $('header').replaceChildren(
+    el('h1', {}, 'Recomp Tracker'),
+    el('button', { id: 'prevDay', 'aria-label': 'Previous day', onclick: () => setDate(Logic.addDays(state.selectedDate, -1)) }, '‹'),
+    el('input', { id: 'datePick', type: 'date', value: state.selectedDate, onchange: (e) => setDate(e.target.value) }),
+    el('button', { id: 'nextDay', 'aria-label': 'Next day', onclick: () => setDate(Logic.addDays(state.selectedDate, 1)) }, '›'),
+    el('button', { id: 'todayBtn', onclick: () => setDate(Logic.todayIso()) }, 'Today'),
+    el('span', { class: 'spacer' }),
+    el('button', { id: 'themeBtn', onclick: () => App.update((s) => { s.theme = s.theme === 'dark' ? 'light' : 'dark'; }) }, state.theme === 'dark' ? 'Light mode' : 'Dark mode'),
+    el('button', { id: 'exportBtn', onclick: downloadBackup }, 'Export'),
+    el('button', { id: 'importBtn', onclick: () => fileInput.click() }, 'Import'),
+    fileInput,
+    el('button', { id: 'settingsBtn', onclick: openSettings }, 'Settings'),
+  );
+}
+
+const MODEL_OPTIONS = [['gemini-3-flash-preview', 'gemini-3-flash-preview'], ['gemini-3.8-flash', 'gemini-3.8-flash'], ['custom', 'Custom model ID']];
+function openSettings() {
+  const set = (fn) => { fn(state.settings); App.save(); renderAll(); };
+  const custom = el('div', { id: 'customModelBox', hidden: state.settings.model !== 'custom' },
+    el('label', { for: 'customModel' }, 'Custom model ID'),
+    el('input', { id: 'customModel', value: state.settings.customModel, placeholder: 'e.g. gemini-2.5-flash', oninput: (e) => set((st) => { st.customModel = e.target.value.trim(); }) }));
+  $('settings').replaceChildren(
+    el('div', { class: 'row' }, el('h2', {}, 'Settings'), el('span', { class: 'spacer', style: 'flex:1' }), el('button', { id: 'closeSettings', onclick: closeSettings }, 'Close')),
+    el('label', { for: 'apiKey' }, 'Gemini API key'),
+    el('input', { id: 'apiKey', type: 'password', autocomplete: 'off', value: state.settings.geminiKey, placeholder: 'Paste your key', oninput: (e) => set((st) => { st.geminiKey = e.target.value.trim(); }) }),
+    el('p', { class: 'muted' }, 'Stored only in this browser. It is never included in exports and is only sent to Google when you use the AI coach.'),
+    el('label', { for: 'modelSel' }, 'Model'),
+    el('select', {
+      id: 'modelSel', value: state.settings.model,
+      onchange: (e) => { set((st) => { st.model = e.target.value; }); $('customModelBox').hidden = e.target.value !== 'custom'; },
+    }, MODEL_OPTIONS.map(([v, t]) => el('option', { value: v }, t))),
+    custom,
+    el('label', {}, el('input', { id: 'autoApply', type: 'checkbox', checked: state.settings.autoApply, style: 'width:auto;margin-right:8px', onchange: (e) => set((st) => { st.autoApply = e.target.checked; }) }), 'Auto-apply AI extractions immediately'),
+    el('label', { for: 'maxHr' }, 'Max heart rate (bpm)'),
+    el('input', { id: 'maxHr', type: 'number', min: '120', max: '230', value: state.settings.maxHr, oninput: (e) => { const n = Number(e.target.value); if (n >= 120 && n <= 230) set((st) => { st.maxHr = n; }); } }),
+    el('p', { class: 'muted' }, 'Default is 220 minus age (189). Zone bpm ranges are a rough guide.'),
+  );
+  $('settings').classList.add('open');
+  $('apiKey').focus();
+}
+function closeSettings() { $('settings').classList.remove('open'); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettings(); });
+
+const PRESETS = [
+  { id: 'grilled-chicken', name: 'Grilled Chicken w/ skin (100g)', kcal: '220', protein: '25', fat: '12' },
+  { id: 'ka-prao', name: 'Ka-Prao Chicken + Fried Egg', kcal: '650-750', protein: '35', fat: '25' },
+  { id: 'boiled-eggs', name: '7-Eleven Boiled Eggs (2)', kcal: '140', protein: '12', fat: '10' },
+  { id: 'chicken-breast', name: '7-Eleven Chicken Breast', kcal: '120', protein: '24', fat: '2' },
+  { id: 'yogurt-shake', name: 'Greek Yogurt + Protein Shake', kcal: '410', protein: '49', fat: '5' },
+  { id: 'coke-zero', name: 'Coke Zero (1 can)', kcal: '0', protein: '0', fat: '0' },
+  { id: 'buffet', name: 'Buffet Meal (Moderate)', kcal: '1300-1500', protein: '65-80', fat: '45' },
+];
+
+function addMeal(meal) {
+  App.update(() => { App.currentDay().meals.push({ id: App.newId(), ...meal }); });
+}
+
+function renderTotals() {
+  const day = App.viewDay();
+  const t = Logic.dayTotals(day.meals);
+  const rem = Logic.remaining(t);
+  const T = Logic.TARGETS;
+  const pills = Logic.statusPills(t, day.meals.length);
+  const pillClass = (label) => (label === 'Above Target' ? 'bad' : label === 'Below Target' ? '' : 'good');
+  const round = (n) => Math.round(n);
+  const meter = (key, title, unit, range, barTarget, targetText, remainText) =>
+    el('div', { class: 'meter' },
+      el('div', { class: 'top' },
+        el('strong', {}, title),
+        el('span', { id: key + 'Value' }, Logic.formatRange(range) + ' ' + unit),
+        el('span', { class: 'muted' }, 'Target ' + targetText)),
+      el('div', { class: 'bar' }, el('div', { id: key + 'Bar', style: 'width:' + Logic.barPercent(Logic.midpoint(range), barTarget) + '%' })),
+      el('div', { class: 'row' },
+        el('span', { class: 'muted' }, remainText),
+        pills.filter((p) => p.metric === key).map((p) => el('span', { class: 'pill ' + pillClass(p.label) }, p.label))));
+  fill($('totals'),
+    el('h2', {}, 'Daily totals'),
+    meter('kcal', 'Calories', 'kcal', t.kcal, T.kcal.max, T.kcal.min + '–' + T.kcal.max + ' kcal',
+      rem.kcal >= 0 ? round(rem.kcal) + ' kcal left' : round(-rem.kcal) + ' kcal over'),
+    meter('protein', 'Protein', 'g', t.protein, T.protein.min, T.protein.min + '–' + T.protein.max + ' g',
+      rem.protein > 0 ? round(rem.protein) + ' g to reach ' + T.protein.min + ' g' : 'Protein floor reached'),
+    meter('fat', 'Fat', 'g', t.fat, T.fat.max, T.fat.min + '–' + T.fat.max + ' g',
+      rem.fat >= 0 ? round(rem.fat) + ' g left' : round(-rem.fat) + ' g over'),
+  );
+}
+
+function renderMeals() {
+  const day = App.viewDay();
+  const err = el('div', { id: 'mealErr', class: 'err' });
+  const submit = () => {
+    const name = $('mealName').value.trim();
+    const kcal = Logic.parseRange($('mealKcal').value);
+    const protein = Logic.parseRange($('mealProtein').value);
+    const fatText = $('mealFat').value.trim();
+    const fat = fatText === '' ? null : Logic.parseRange(fatText);
+    let msg = '';
+    if (!name) msg = 'Name is required.';
+    else if (!kcal) msg = 'Calories must be a number or a range like 650-750.';
+    else if (!protein) msg = 'Protein must be a number or a range like 25-35.';
+    else if (fatText !== '' && !fat) msg = 'Fat must be a number or a range, or leave it blank.';
+    err.textContent = msg;
+    if (!msg) addMeal({ name, kcal, protein, fat });
+  };
+  const field = (id, label, placeholder) => el('div', {}, el('label', { for: id }, label), el('input', { id, placeholder, autocomplete: 'off' }));
+  fill($('meals'),
+    el('h2', {}, 'Meals'),
+    el('div', { class: 'presets' }, PRESETS.map((p) =>
+      el('button', { id: 'preset-' + p.id, title: p.kcal + ' kcal, ' + p.protein + ' g protein, ' + p.fat + ' g fat', onclick: () => addMeal({ name: p.name, kcal: Logic.parseRange(p.kcal), protein: Logic.parseRange(p.protein), fat: Logic.parseRange(p.fat) }) }, p.name))),
+    el('h3', {}, 'Custom meal'),
+    el('div', { class: 'grid2' }, field('mealName', 'Name', 'e.g. Pad Thai'), field('mealKcal', 'Calories (or range)', '650 or 650-750')),
+    el('div', { class: 'grid2' }, field('mealProtein', 'Protein g (or range)', '30 or 25-35'), field('mealFat', 'Fat g (optional)', '15')),
+    el('div', { class: 'row', style: 'margin-top:8px' }, el('button', { id: 'addMeal', class: 'primary', onclick: submit }, 'Add meal')),
+    err,
+    el('h3', {}, 'Logged meals (' + day.meals.length + ')'),
+    day.meals.length === 0 ? el('div', { class: 'muted' }, 'Nothing logged for this date yet.') : null,
+    day.meals.map((m) =>
+      el('div', { class: 'item meal-row' },
+        el('div', { class: 'grow' },
+          el('div', {}, m.name),
+          el('div', { class: 'muted' }, Logic.formatRange(m.kcal) + ' kcal · P ' + Logic.formatRange(m.protein) + ' g · F ' + (m.fat ? Logic.formatRange(m.fat) + ' g' : '—'))),
+        el('button', { class: 'del danger', 'aria-label': 'Delete ' + m.name, onclick: () => App.update(() => { App.currentDay().meals = App.currentDay().meals.filter((x) => x.id !== m.id); }) }, 'Delete'))),
+    day.meals.length ? el('div', { class: 'row', style: 'margin-top:8px' }, el('button', {
+      id: 'clearMeals', class: 'danger',
+      onclick: () => App.toast('Clear all ' + day.meals.length + ' meals for this date?', { action: { label: 'Yes, clear', onClick: () => App.update(() => { App.currentDay().meals = []; }) } }),
+    }, "Clear day's meals")) : null,
+  );
+}
+const fieldEl = (id, label, value, attrs = {}) =>
+  el('div', {}, el('label', { for: id }, label), el('input', { id, value: value === null || value === undefined ? '' : String(value), autocomplete: 'off', ...attrs }));
+
+let ctxPending = null;
+let ctxTimer = null;
+function flushContext() {
+  clearTimeout(ctxTimer);
+  if (!ctxPending) return;
+  const { date, text } = ctxPending;
+  ctxPending = null;
+  if (!state.days[date] && text === '') return;
+  App.update(() => { (state.days[date] || (state.days[date] = Logic.emptyDay())).context = text; });
+}
+
+function renderContext() {
+  if (!$('contextText')) {
+    fill($('context'),
+      el('h2', {}, "Today's context"),
+      el('textarea', {
+        id: 'contextText', placeholder: 'e.g. buffet dinner tonight, lifting legs, slept badly (Thai works too)',
+        oninput: (e) => { ctxPending = { date: state.selectedDate, text: e.target.value }; clearTimeout(ctxTimer); ctxTimer = setTimeout(flushContext, 400); },
+        onblur: flushContext,
+      }),
+      el('div', { class: 'row', style: 'margin-top:6px' }, el('button', { id: 'saveContext', onclick: () => { ctxPending = { date: state.selectedDate, text: $('contextText').value }; flushContext(); App.toast('Context saved.'); } }, 'Save')),
+      el('div', { id: 'contextTips' }),
+    );
+  }
+  const day = App.viewDay();
+  const ta = $('contextText');
+  if (document.activeElement !== ta) ta.value = day.context;
+  const rem = Logic.remaining(Logic.dayTotals(day.meals));
+  const liftDay = Logic.isLiftDay(Logic.plannedFor(state.program, state.selectedDate));
+  const found = Logic.detectContext(day.context, { liftDay, proteinRemaining: rem.protein });
+  fill($('contextTips'),
+    found.length === 0 ? el('div', { class: 'muted', style: 'margin-top:8px' }, 'Tips appear here based on what you write.') : [
+      el('div', { style: 'margin-top:8px' }, found.map((f) => el('span', { class: 'pill' }, f.label))),
+      found.map((f) => el('div', { class: 'tip' }, el('strong', {}, f.label + ': '), f.tip)),
+    ]);
+}
+
+function renderSleep() {
+  const s = App.viewDay().sleep;
+  const baseline = Logic.rhrBaseline(state.days, state.selectedDate);
+  const flags = Logic.sleepFlags(s, baseline);
+  const err = el('div', { id: 'sleepErr', class: 'err' });
+  const save = () => {
+    const r = Logic.parseSleepInput({ hours: $('sleepHours').value, rhr: $('sleepRhr').value, deepPct: $('sleepDeep').value });
+    err.textContent = r.error || '';
+    if (!r.error) App.update(() => { App.currentDay().sleep = r.value; });
+  };
+  fill($('sleep'),
+    el('h2', {}, 'Morning sleep'),
+    el('div', { class: 'grid3' },
+      fieldEl('sleepHours', 'Sleep hours', s && s.hours, { inputmode: 'decimal', placeholder: '7.5' }),
+      fieldEl('sleepRhr', 'RHR (bpm, optional)', s && s.rhr, { inputmode: 'numeric', placeholder: '58' }),
+      fieldEl('sleepDeep', '% deep (optional)', s && s.deepPct, { inputmode: 'decimal', placeholder: '18' })),
+    el('div', { class: 'row', style: 'margin-top:8px' },
+      el('button', { id: 'saveSleep', class: 'primary', onclick: save }, 'Save sleep'),
+      s ? el('button', { id: 'clearSleep', class: 'danger', onclick: () => App.update(() => { App.currentDay().sleep = null; }) }, 'Clear') : null),
+    err,
+    flags.length ? el('div', { style: 'margin-top:8px' }, flags.map((f) => el('span', { class: 'pill warn' },
+      f === 'short' ? 'Short sleep (under 6.5 h)' : 'RHR elevated (' + s.rhr + ' vs ' + Math.round(baseline) + ' baseline)'))) : null,
+    el('div', { class: 'muted', style: 'margin-top:8px' }, baseline === null ? 'RHR baseline needs 3+ RHR entries in the last 14 days.' : '14-day RHR baseline: ' + Math.round(baseline) + ' bpm.'),
+    el('div', { class: 'muted' }, 'Wearable % deep sleep is only a rough estimate.'),
+  );
+}
+
+const WEIGHT_ADVICE = {
+  'add-calories': 'Losing more than 0.5 kg/week: consider adding about 150–200 kcal/day to protect muscle.',
+  'trim-calories': 'Weight has been flat for 2+ weeks: consider trimming about 150 kcal/day while keeping protein at 130–150 g.',
+  steady: 'Stay steady on your current targets.',
+  'keep-logging': 'Keep logging morning weights. Advice appears once two consecutive weeks have data.',
+};
+function renderWeight() {
+  const w = App.viewDay().weightKg;
+  const st = Logic.weightStats(state.days, state.selectedDate);
+  const err = el('div', { id: 'weightErr', class: 'err' });
+  const save = () => {
+    const v = Logic.parseWeight($('weightInput').value);
+    err.textContent = v === null ? 'Enter a weight in kg, like 74.8.' : '';
+    if (v !== null) App.update(() => { App.currentDay().weightKg = v; });
+  };
+  fill($('weight'),
+    el('h2', {}, 'Morning weight'),
+    el('div', { class: 'row' },
+      el('input', { id: 'weightInput', value: w === null || w === undefined ? '' : String(w), inputmode: 'decimal', placeholder: 'kg, e.g. 74.8', style: 'width:140px', autocomplete: 'off' }),
+      el('button', { id: 'saveWeight', class: 'primary', onclick: save }, 'Save'),
+      w !== null && w !== undefined ? el('button', { id: 'deleteWeight', class: 'danger', onclick: () => App.update(() => { App.currentDay().weightKg = null; }) }, 'Delete') : null),
+    err,
+    el('div', { class: 'muted', style: 'margin-top:8px' },
+      '7-day average: ' + (st.avg7 === null ? '—' : st.avg7.toFixed(2) + ' kg') + ' · Weekly change: ' + (st.rate === null ? '—' : (st.rate >= 0 ? '+' : '') + st.rate.toFixed(2) + ' kg/week')),
+    el('div', { class: 'tip' }, WEIGHT_ADVICE[st.advice]),
+  );
+}
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const describeItem = (it) => (it.kind === 'lift' ? it.name + ' ' + it.sets + '×' + it.reps : it.type + ' ' + it.minutes + ' min Z' + it.zone);
+let programOpen = false;
+
+function patchItem(i, j, patch) { App.update((s) => Object.assign(s.program.week[i].items[j], patch)); }
+function moveItem(i, j, dir) {
+  App.update((s) => {
+    const items = s.program.week[i].items;
+    const k = j + dir;
+    if (k < 0 || k >= items.length) return;
+    [items[j], items[k]] = [items[k], items[j]];
+  });
+}
+function rejectEdit(message) { App.toast(message); renderAll(); }
+
+function programItemRow(i, j, it) {
+  const controls = [
+    el('button', { class: 'up', 'aria-label': 'Move up', onclick: () => moveItem(i, j, -1) }, '↑'),
+    el('button', { class: 'down', 'aria-label': 'Move down', onclick: () => moveItem(i, j, 1) }, '↓'),
+    el('button', { class: 'del danger', 'aria-label': 'Delete item', onclick: () => App.update((s) => { s.program.week[i].items.splice(j, 1); }) }, '✕'),
+  ];
+  if (it.kind === 'lift') {
+    return el('div', { class: 'prog-item' }, el('div', { class: 'row' },
+      el('input', { id: `liftName-${i}-${j}`, value: it.name, placeholder: 'Exercise', style: 'flex:1;min-width:120px', onchange: (e) => (e.target.value.trim() ? patchItem(i, j, { name: e.target.value.trim() }) : rejectEdit('Exercise name cannot be empty.')) }),
+      el('input', { id: `liftSets-${i}-${j}`, value: it.sets, inputmode: 'numeric', 'aria-label': 'Sets', style: 'width:56px', onchange: (e) => (/^\d+$/.test(e.target.value.trim()) && Number(e.target.value) > 0 ? patchItem(i, j, { sets: Number(e.target.value) }) : rejectEdit('Sets must be a whole number above 0.')) }),
+      el('span', { class: 'muted' }, '×'),
+      el('input', { id: `liftReps-${i}-${j}`, value: it.reps, 'aria-label': 'Reps', style: 'width:72px', onchange: (e) => (e.target.value.trim() ? patchItem(i, j, { reps: e.target.value.trim() }) : rejectEdit('Reps cannot be empty.')) }),
+      controls));
+  }
+  return el('div', { class: 'prog-item' }, el('div', { class: 'row' },
+    el('select', { id: `cType-${i}-${j}`, value: it.type, 'aria-label': 'Cardio type', style: 'width:90px', onchange: (e) => patchItem(i, j, { type: e.target.value }) }, Logic.CARDIO_TYPES.map((t) => el('option', { value: t }, t))),
+    el('input', { id: `cMin-${i}-${j}`, value: it.minutes, inputmode: 'decimal', 'aria-label': 'Minutes', style: 'width:64px', onchange: (e) => (/^\d+(\.\d+)?$/.test(e.target.value.trim()) && Number(e.target.value) > 0 ? patchItem(i, j, { minutes: Number(e.target.value) }) : rejectEdit('Minutes must be a number above 0.')) }),
+    el('span', { class: 'muted' }, 'min, zone'),
+    el('select', { id: `cZone-${i}-${j}`, value: String(it.zone), 'aria-label': 'Target zone', style: 'width:64px', onchange: (e) => patchItem(i, j, { zone: Number(e.target.value) }) }, [1, 2, 3, 4, 5].map((z) => el('option', { value: String(z) }, 'Z' + z))),
+    controls));
+}
+
+function renderWorkout() {
+  const sel = state.selectedDate;
+  const plan = Logic.plannedFor(state.program, sel);
+  const day = App.viewDay();
+  const zr = Logic.zoneRanges(state.settings.maxHr);
+  const stats = Logic.weeklyZoneStats(state.days, sel);
+  const plannedMin = plan ? plan.items.filter((x) => x.kind === 'cardio').reduce((a, x) => a + x.minutes, 0) : 0;
+  const doneMin = day.cardio.reduce((a, c) => a + Logic.sessionMinutes(c), 0);
+
+  const planCard = el('div', { id: 'planCard', class: 'tip' },
+    el('strong', {}, WEEKDAYS[Logic.weekdayIndex(sel)] + (plan && plan.label ? ': ' + plan.label : '')),
+    plan
+      ? (plan.items.length ? el('ul', { style: 'margin:6px 0 0;padding-left:18px' }, plan.items.map((x) => el('li', {}, describeItem(x)))) : el('div', { class: 'muted' }, 'Nothing listed.'))
+      : el('div', { class: 'muted' }, 'No plan for this day. Add one in the weekly program below.'),
+    plannedMin > 0 ? el('div', { class: 'muted' }, 'Cardio planned ' + plannedMin + ' min, done ' + doneMin + ' min') : null);
+
+  const logErr = el('div', { id: 'logErr', class: 'err' });
+  const logCardio = () => {
+    const r = Logic.parseCardioInput({
+      type: $('logType').value,
+      zones: [1, 2, 3, 4, 5].map((z) => $('logZ' + z).value),
+      unzonedMin: $('logUnzoned').value,
+      kcal: $('logKcal').value,
+    });
+    logErr.textContent = r.error || '';
+    if (!r.error) App.update(() => { App.currentDay().cardio.push({ id: App.newId(), ...r.value }); });
+  };
+  const cardioForm = [
+    el('h3', {}, 'Cardio log'),
+    el('div', { class: 'row' }, el('select', { id: 'logType', 'aria-label': 'Cardio type', style: 'width:110px' }, Logic.CARDIO_TYPES.map((t) => el('option', { value: t }, t))), el('span', { class: 'muted' }, 'minutes in each zone')),
+    el('div', { class: 'grid5', style: 'margin-top:6px' }, [1, 2, 3, 4, 5].map((z) => el('div', {},
+      el('label', { for: 'logZ' + z }, 'Z' + z),
+      el('input', { id: 'logZ' + z, inputmode: 'decimal', placeholder: '0', autocomplete: 'off' }),
+      el('div', { class: 'muted', style: 'font-size:.7rem' }, zr[z - 1][0] + '–' + zr[z - 1][1])))),
+    el('div', { class: 'grid2' }, fieldEl('logUnzoned', 'Total minutes, zone unknown', '', { inputmode: 'decimal', placeholder: '0' }), fieldEl('logKcal', 'Calories burned (optional, context only)', '', { inputmode: 'numeric', placeholder: '250' })),
+    el('div', { class: 'row', style: 'margin-top:8px' }, el('button', { id: 'logCardio', class: 'primary', onclick: logCardio }, 'Log cardio')),
+    logErr,
+    day.cardio.map((c) => el('div', { class: 'item cardio-row' },
+      el('div', { class: 'grow' }, c.type + ' · ' + Logic.sessionMinutes(c) + ' min',
+        el('div', { class: 'muted' }, c.zones.map((m, k) => (m ? 'Z' + (k + 1) + ' ' + m : null)).filter(Boolean).concat(c.unzonedMin ? ['zone unknown ' + c.unzonedMin] : []).join(' · ') + (c.kcal !== null ? ' · ~' + c.kcal + ' kcal (est.)' : ''))),
+      el('button', { class: 'del danger', 'aria-label': 'Delete session', onclick: () => App.update(() => { App.currentDay().cardio = App.currentDay().cardio.filter((x) => x.id !== c.id); }) }, 'Delete'))),
+  ];
+
+  const summary = el('div', { id: 'weeklyCardio', class: 'muted', style: 'margin-top:8px' },
+    el('div', {}, 'Last 7 days: ' + stats.zones.map((m, k) => 'Z' + (k + 1) + ' ' + m).join(' · ') + (stats.unzoned ? ' · zone unknown ' + stats.unzoned : '') + ' min'),
+    el('div', {}, 'Easy (Z1–Z2): ' + stats.easy + ' min · Moderate (Z3): ' + stats.moderate + ' min · Hard (Z4–Z5): ' + stats.hard + ' min'),
+    el('div', {}, 'Hard share: ' + (stats.hardShare === null ? '—' : Math.round(stats.hardShare * 100) + '%') + ' · Load: ' + stats.load));
+
+  const editor = el('details', { id: 'programEditor', open: programOpen, ontoggle: (e) => { programOpen = e.target.open; } },
+    el('summary', {}, 'Weekly program'),
+    state.program.week.map((slot, i) => el('div', { style: 'margin-top:10px' },
+      el('div', { class: 'row' }, el('strong', {}, WEEKDAYS[i]),
+        el('input', { id: 'progLabel-' + i, value: slot.label, placeholder: 'Label, e.g. Push / Legs / Rest', style: 'flex:1;min-width:140px', onchange: (e) => App.update((s) => { s.program.week[i].label = e.target.value.trim(); }) })),
+      slot.items.map((it, j) => programItemRow(i, j, it)),
+      el('div', { class: 'row', style: 'margin-top:4px' },
+        el('button', { id: 'addLift-' + i, onclick: () => App.update((s) => { s.program.week[i].items.push({ kind: 'lift', name: 'New exercise', sets: 3, reps: '8-12' }); }) }, '+ Lift'),
+        el('button', { id: 'addCardio-' + i, onclick: () => App.update((s) => { s.program.week[i].items.push({ kind: 'cardio', type: 'bike', minutes: 30, zone: 2 }); }) }, '+ Cardio')))));
+
+  fill($('workout'), el('h2', {}, 'Workout'), planCard, cardioForm, summary, el('div', { style: 'margin-top:12px' }, editor));
+}
+let coachBusy = false;
+let coachPreview = null;
+const PROGRAM_REVIEW_PROMPT = 'Please review my weekly workout program and my recent cardio: comment on balance, volume, recovery (use my sleep and resting heart rate) and where cardio fits. Keep it practical and short.';
+
+const extractionIsEmpty = (ex) => !ex.meals.length && !ex.cardio.length && !ex.sleep && ex.weightKg === null && !ex.contextNote;
+function describeExtraction(ex) {
+  const lines = ex.meals.map((m) => 'Meal: ' + m.name + ' · ' + Logic.formatRange(m.kcal) + ' kcal, P ' + Logic.formatRange(m.protein) + ' g, F ' + (m.fat ? Logic.formatRange(m.fat) + ' g' : '—'));
+  if (ex.sleep) lines.push('Sleep: ' + ex.sleep.hours + ' h' + (ex.sleep.rhr !== null ? ', RHR ' + ex.sleep.rhr : '') + (ex.sleep.deepPct !== null ? ', ' + ex.sleep.deepPct + '% deep' : ''));
+  if (ex.weightKg !== null) lines.push('Weight: ' + ex.weightKg + ' kg');
+  if (ex.contextNote) lines.push('Note: ' + ex.contextNote);
+  for (const c of ex.cardio) lines.push('Cardio: ' + c.type + ' · ' + Logic.sessionMinutes(c) + ' min');
+  return lines;
+}
+function applyExtractionTo(date, ex) {
+  App.update((s) => { s.days[date] = Logic.applyExtraction(s.days[date] || Logic.emptyDay(), ex, App.newId); });
+  const parts = [];
+  if (ex.meals.length) parts.push(ex.meals.length + ' meal' + (ex.meals.length > 1 ? 's' : ''));
+  if (ex.cardio.length) parts.push('cardio');
+  if (ex.sleep) parts.push('sleep');
+  if (ex.weightKg !== null) parts.push('weight');
+  if (ex.contextNote) parts.push('note');
+  App.toast('Applied to ' + date + ': ' + parts.join(', ') + '.');
+}
+
+async function sendToCoach(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text || coachBusy) return;
+  if (!state.settings.geminiKey) {
+    App.toast('Add your Gemini API key in Settings first.');
+    openSettings();
+    return;
+  }
+  const history = state.chat.slice();
+  const date = state.selectedDate;
+  $('chatInput').value = '';
+  coachBusy = true;
+  coachPreview = null;
+  App.update((s) => { s.chat.push({ role: 'user', text }); });
+  try {
+    const out = await Gemini.send(text, history, date);
+    App.update((s) => { s.chat.push({ role: 'model', text: out.reply }); });
+    if (!extractionIsEmpty(out.extraction)) {
+      if (state.settings.autoApply) applyExtractionTo(date, out.extraction);
+      else coachPreview = { extraction: out.extraction, dropped: out.dropped, date };
+    }
+  } catch (e) {
+    const last = state.chat[state.chat.length - 1];
+    if (last && last.role === 'user' && last.text === text) { state.chat.pop(); App.save(); }
+    $('chatInput').value = text;
+    App.toast(e.message);
+  } finally {
+    coachBusy = false;
+    renderAll();
+  }
+}
+
+function renderCoach() {
+  if (!$('chatInput')) {
+    fill($('coach'),
+      el('h2', {}, 'AI coach'),
+      el('div', { id: 'chatLog', class: 'chat' }),
+      el('div', { id: 'coachPreview' }),
+      el('textarea', {
+        id: 'chatInput', placeholder: 'Tell the coach what you ate, how you slept, your weight, or ask a question (English or Thai)',
+        onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendToCoach($('chatInput').value); } },
+      }),
+      el('div', { class: 'row', style: 'margin-top:6px' },
+        el('button', { id: 'chatSend', class: 'primary', onclick: () => sendToCoach($('chatInput').value) }, 'Send'),
+        el('button', { id: 'reviewProgram', onclick: () => sendToCoach(PROGRAM_REVIEW_PROMPT) }, 'Review my program'),
+        el('button', { id: 'clearChat', class: 'danger', onclick: () => { coachPreview = null; App.update((s) => { s.chat = []; }); } }, 'Clear chat'),
+        el('span', { id: 'chatStatus', class: 'muted' })),
+    );
+  }
+  const log = $('chatLog');
+  fill(log, state.chat.length === 0 ? el('div', { class: 'muted' }, 'Ask for coaching, or just describe your day and I will offer to log it.') : state.chat.map((m) => el('div', { class: 'bubble ' + m.role }, m.text)));
+  log.scrollTop = log.scrollHeight;
+  $('chatSend').disabled = coachBusy;
+  $('reviewProgram').disabled = coachBusy;
+  $('chatStatus').textContent = coachBusy ? 'Thinking…' : '';
+  if (!coachPreview) { fill($('coachPreview')); return; }
+  const { extraction, dropped, date } = coachPreview;
+  fill($('coachPreview'), el('div', { class: 'preview' },
+    el('strong', {}, 'Extracted data preview (' + date + ')'),
+    describeExtraction(extraction).map((l) => el('div', {}, l)),
+    dropped.length ? el('div', { class: 'muted' }, 'Skipped: ' + dropped.join('; ')) : null,
+    el('div', { class: 'row', style: 'margin-top:8px' },
+      el('button', { id: 'applyPreview', class: 'primary', onclick: () => { const p = coachPreview; coachPreview = null; applyExtractionTo(p.date, p.extraction); } }, "Apply to today's log"),
+      el('button', { id: 'dismissPreview', onclick: () => { coachPreview = null; renderCoach(); } }, 'Dismiss'))));
+}
+
+function renderAll() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const active = document.activeElement;
+  const activeId = active && active.id && !$('settings').contains(active) ? active.id : null;
+  const sel = activeId && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
+  renderHeader(); renderTotals(); renderMeals(); renderContext(); renderSleep(); renderWeight(); renderWorkout(); renderCoach();
+  if (activeId) {
+    const n = $(activeId);
+    if (n && n !== document.activeElement) {
+      n.focus();
+      if (sel && n.setSelectionRange) { try { n.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text input */ } }
+    }
+  }
+}
+
+renderAll();
+if (Store.usingFallback) {
+  fallbackNotified = true;
+  App.toast('Browser storage is blocked, so your data will not persist after you close this tab.');
+}
+// </ui>
+
+// <gemini>
+const Gemini = {
+  async send(userText, history, date) {
+    const context = Logic.buildCoachContext(state, date);
+    const req = Logic.buildCoachRequest(state.settings, context, history, userText);
+    let res;
+    try {
+      res = await fetch(req.url, req.init);
+    } catch (e) {
+      throw new Error('Could not reach Gemini. Check your connection; the rest of the app still works offline.');
+    }
+    let json = null;
+    try { json = await res.json(); } catch (e) { json = null; }
+    if (!res.ok) throw new Error(Logic.mapApiError(res.status, json && json.error && json.error.message));
+    return Logic.parseCoachResponse(json);
+  },
+};
+// </gemini>
+</script>
 </body>
 </html>
